@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="R-18 FIGHT ROUND TIMER PRO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>FIGHT ROUND TIMER PRO | R-18</title>
+</head>
+<body>
+<header><div class="brand"><span class="mark">R</span><div><strong>FIGHT ROUND TIMER PRO</strong><small>R-18 · ROUND TRAINING TIMER</small></div></div><button id="fullscreen" class="ghost">全画面</button></header>
+<main>
+<section class="timer-card">
+<div class="status" id="status">READY</div>
+<div class="clock" id="clock">03:00</div>
+<div class="round" id="roundLabel">ROUND 1 / 3</div>
+<div class="progress"><div id="progress"></div></div>
+<div class="controls"><button id="start" class="primary">スタート</button><button id="pause" disabled>一時停止</button><button id="reset">リセット</button></div>
+</section>
+<section class="settings">
+<h2>タイマー設定</h2>
+<div class="grid">
+<label>ラウンド時間（分）<input id="roundMin" type="number" min="0" max="99" value="3"></label>
+<label>ラウンド時間（秒）<input id="roundSec" type="number" min="0" max="59" value="0"></label>
+<label>休憩時間（分）<input id="restMin" type="number" min="0" max="99" value="1"></label>
+<label>休憩時間（秒）<input id="restSec" type="number" min="0" max="59" value="0"></label>
+<label>ラウンド数<input id="rounds" type="number" min="1" max="99" value="3"></label>
+<label>モード<select id="mode"><option value="down">カウントダウン</option><option value="up">カウントアップ</option></select></label>
+<label>ゴング音<select id="gong"><option value="classic">ゴング風</option><option value="electronic">電子音</option></select></label>
+<label>音声カウントダウン<select id="voice"><option value="on">日本語音声 ON</option><option value="off">OFF</option></select></label>
+</div>
+<div class="row"><button id="apply">設定を反映</button><span id="settingsMsg" aria-live="polite"></span></div>
+</section>
+<section class="presets">
+<h2>プリセット</h2>
+<div class="row"><input id="presetName" placeholder="例：ミット打ち 3分×3R"><button id="savePreset">保存</button><select id="presetSelect"><option value="">保存済みプリセット</option></select><button id="loadPreset">読込</button><button id="deletePreset" class="danger">削除</button></div>
+</section>
+<p class="note">※音声・サウンドは端末やブラウザの設定に依存します。初回はスタートを押して音声再生を許可してください。</p>
+</main>
+<footer>FIGHT ROUND TIMER PRO <span>© R-18</span></footer>
+<script src="app.js"></script>
+</body></html>
