@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.4.6">
+  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.4.8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
@@ -12,7 +12,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
-  <title>FIGHT ROUND TIMER PRO | Ver.4.6</title>
+  <title>FIGHT ROUND TIMER PRO | Ver.4.8</title>
 </head>
 <body data-phase="ready">
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
       <span class="mark">R</span>
       <div>
         <strong>FIGHT ROUND TIMER PRO</strong>
-        <small>Ver.4.6 · CONTROL & AUDIO</small>
+        <small>Ver.4.8 · NEON TIMER UI</small>
       </div>
     </div>
     <div class="header-actions">
@@ -129,9 +129,9 @@
               <option value="off">消音</option>
             </select>
           </label>
-          <label class="setting-wide">ゴング音の長さ <span id="gongDurationValue" class="setting-value">2.2秒</span>
-            <input id="gongDuration" type="range" min="0.5" max="5" step="0.1" value="2.2">
-            <small>開始・切替・終了のゴング音の長さを調整します</small>
+          <label class="setting-wide">終了前ゴング（残り何秒で鳴らすか） <span id="gongWarningValue" class="setting-value">10秒前</span>
+            <input id="gongWarningSeconds" type="range" min="1" max="60" step="1" value="10">
+            <small>各ステップの終了前にゴングを鳴らします</small>
           </label>
           <label class="setting-wide flash-setting">
             <span>再生時の画面フラッシュ</span>
@@ -244,7 +244,7 @@
     </div>
   </main>
 
-  <footer>FIGHT ROUND TIMER PRO <span>Ver.4.6</span></footer>
+  <footer>FIGHT ROUND TIMER PRO <span>Ver.4.8</span></footer>
   <script src="./app.js"></script>
 </body>
 </html>

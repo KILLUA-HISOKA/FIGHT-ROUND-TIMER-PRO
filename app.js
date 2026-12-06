@@ -104,33 +104,33 @@
   // =========================================================
   let flashTimerId = null;
   const FLASH_SETTING_KEY = "fightRoundTimerScreenFlashV1";
-  const GONG_DURATION_KEY = "fightRoundTimerGongDurationV1";
+  const GONG_WARNING_KEY = "fightRoundTimerGongWarningSecondsV1";
 
   function isScreenFlashEnabled() {
     try { return localStorage.getItem(FLASH_SETTING_KEY) !== "off"; }
     catch { return true; }
   }
 
-  function getGongDuration() {
-    const inputValue = Number($("gongDuration")?.value);
-    return Number.isFinite(inputValue) ? Math.min(5, Math.max(0.5, inputValue)) : 2.2;
+  function getGongWarningSeconds() {
+    const value = Number($("gongWarningSeconds")?.value);
+    return Number.isFinite(value) ? Math.min(60, Math.max(1, Math.round(value))) : 10;
   }
 
-  function updateGongDurationLabel() {
-    const output = $("gongDurationValue");
-    if (output) output.textContent = `${getGongDuration().toFixed(1)}秒`;
+  function updateGongWarningLabel() {
+    const output = $("gongWarningValue");
+    if (output) output.textContent = `${getGongWarningSeconds()}秒前`;
   }
 
   function restoreAudioVisualPreferences() {
     const flashToggle = $("screenFlashToggle");
     if (flashToggle) flashToggle.checked = isScreenFlashEnabled();
-    let duration = 2.2;
+    let seconds = 10;
     try {
-      const saved = Number(localStorage.getItem(GONG_DURATION_KEY));
-      if (Number.isFinite(saved) && saved >= 0.5 && saved <= 5) duration = saved;
+      const saved = Number(localStorage.getItem(GONG_WARNING_KEY));
+      if (Number.isFinite(saved) && saved >= 1 && saved <= 60) seconds = Math.round(saved);
     } catch {}
-    if ($("gongDuration")) $("gongDuration").value = String(duration);
-    updateGongDurationLabel();
+    if ($("gongWarningSeconds")) $("gongWarningSeconds").value = String(seconds);
+    updateGongWarningLabel();
   }
 
   function triggerScreenFlash(times = 1) {
@@ -188,7 +188,7 @@
       osc.connect(gain);
       gain.connect(ctx.destination);
 
-      const configuredDuration = getGongDuration();
+      const configuredDuration = 1.8;
       if (mode === "classic") {
         if (type === "warning") {
           const dur = 0.25;
@@ -636,10 +636,14 @@
 
     $("clock").textContent = formatTime(shownSec);
     $("stepTitle").textContent = step.title;
-    $("roundLabel").textContent = `残りセット ${Math.max(0, step.totalSets - step.setIndex)}`;
+    $("roundLabel").textContent = `残りラウンド ${Math.max(0, step.totalRoundsInSet - step.roundIndex + 1)}`;
+    const remainingSets = Math.max(0, step.totalSets - step.setIndex);
     $("nextPreview").textContent = next
-      ? `次のセット：${next.title}`
-      : "次のセット：終了";
+      ? `次：${next.title}　残りセット ${remainingSets}`
+      : `次：終了　残りセット ${remainingSets}`;
+    $("nextPreview").dataset.nextPhase = next
+      ? (next.type === "rest" ? "rest" : next.type === "prep" ? "prep" : "round")
+      : "finish";
 
     const totalRemBadge = $("totalRemainingBadge");
     if (totalRemBadge) {
@@ -651,20 +655,20 @@
     progressEl.classList.remove("is-rest", "is-prep");
 
     if (timerState.status === "finished") {
-      statusEl.textContent = "FINISH";
+      statusEl.textContent = "終了";
       statusEl.dataset.phase = "finish";
       document.body.dataset.phase = "finish";
       progressEl.style.width = "0%";
     } else if (timerState.status === "paused") {
-      statusEl.textContent = "PAUSED";
+      statusEl.textContent = "一時停止";
       statusEl.dataset.phase = "paused";
       document.body.dataset.phase = "paused";
     } else if (timerState.status === "ready") {
-      statusEl.textContent = "READY";
+      statusEl.textContent = "準備";
       statusEl.dataset.phase = "ready";
       document.body.dataset.phase = "ready";
     } else {
-      const phaseLabel = step.type === "rest" ? "REST" : step.type === "prep" ? "READY" : "ROUND";
+      const phaseLabel = step.type === "rest" ? "休憩" : step.type === "prep" ? "準備" : "ワークアウト";
       statusEl.textContent = phaseLabel;
       statusEl.dataset.phase = step.type;
       document.body.dataset.phase = step.type;
@@ -760,12 +764,13 @@
     const remSecCeil = Math.ceil(remMs / 1000);
     const stepKeyPrefix = `s${timerState.stepIndex}`;
 
-    if (remSecCeil === 10 && timerState.stepDurationMs > 12000) {
-      const key = `${stepKeyPrefix}-10`;
+    const gongWarningSeconds = getGongWarningSeconds();
+    if (remSecCeil === gongWarningSeconds && timerState.stepDurationMs > (gongWarningSeconds + 2) * 1000) {
+      const key = `${stepKeyPrefix}-${gongWarningSeconds}`;
       if (lastSpokenKey !== key) {
         playGong("warning");
         triggerScreenFlash(1);
-        speakText("残り10秒", key);
+        speakText(`残り${gongWarningSeconds}秒`, key);
       }
     } else if (remSecCeil >= 1 && remSecCeil <= 3) {
       const key = `${stepKeyPrefix}-${remSecCeil}`;
@@ -1218,6 +1223,42 @@
   }
 
   // =========================================================
+  // 時間入力：直接入力 + ネイティブ縦スクロール選択
+  function addTimeWheel(input, maxValue) {
+    if (!input || input.dataset.wheelReady === "1") return;
+    input.dataset.wheelReady = "1";
+    const select = document.createElement("select");
+    select.className = "time-wheel-select";
+    select.setAttribute("aria-label", `${input.getAttribute("aria-label") || input.id || "時間"} ダイヤル選択`);
+    select.title = "ダイヤルで選択";
+    for (let n = 0; n <= maxValue; n++) {
+      const option = document.createElement("option");
+      option.value = String(n);
+      option.textContent = String(n).padStart(2, "0");
+      select.appendChild(option);
+    }
+    select.value = String(Math.min(maxValue, Math.max(0, Number(input.value) || 0)));
+    input.insertAdjacentElement("afterend", select);
+    select.addEventListener("change", () => {
+      input.value = select.value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const sync = () => {
+      const n = Math.min(maxValue, Math.max(0, Number.parseInt(input.value, 10) || 0));
+      if (select.value !== String(n)) select.value = String(n);
+    };
+    input.addEventListener("input", sync);
+    input.addEventListener("change", sync);
+  }
+
+  function setupTimeWheels() {
+    document.querySelectorAll("#roundMin, #restMin, .step-min").forEach(el => addTimeWheel(el, 99));
+    document.querySelectorAll("#roundSec, #restSec, .step-sec").forEach(el => addTimeWheel(el, 59));
+    document.querySelectorAll("#prepSec").forEach(el => addTimeWheel(el, 60));
+    document.querySelectorAll("#setRestSec, #builderSetRest").forEach(el => addTimeWheel(el, 600));
+  }
+
   // イベントリスナー登録
   // =========================================================
   function bindEvents() {
@@ -1244,9 +1285,9 @@
       const msg = $("settingsMsg");
       if (msg) msg.textContent = enabled ? "画面フラッシュをONにしました。" : "画面フラッシュをOFFにしました。";
     });
-    $("gongDuration")?.addEventListener("input", () => {
-      updateGongDurationLabel();
-      try { localStorage.setItem(GONG_DURATION_KEY, String(getGongDuration())); } catch {}
+    $("gongWarningSeconds")?.addEventListener("input", () => {
+      updateGongWarningLabel();
+      try { localStorage.setItem(GONG_WARNING_KEY, String(getGongWarningSeconds())); } catch {}
     });
 
     $("start").addEventListener("click", () => {
@@ -1331,9 +1372,11 @@
 
     $("addRoundStep").addEventListener("click", () => {
       $("builderList").appendChild(createBuilderStepElement({ type: "round", name: "ラウンド練習", min: 3, sec: 0 }));
+      setupTimeWheels();
     });
     $("addRestStep").addEventListener("click", () => {
       $("builderList").appendChild(createBuilderStepElement({ type: "rest", name: "休憩", min: 1, sec: 0 }));
+      setupTimeWheels();
     });
 
     $("builderList").addEventListener("change", (e) => {
@@ -1456,6 +1499,7 @@
   function init() {
     restorePhaseColors();
     restoreAudioVisualPreferences();
+    setupTimeWheels();
     bindEvents();
     restoreActiveSettings();
     renderPresetOptions();
