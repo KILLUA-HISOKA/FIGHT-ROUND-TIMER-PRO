@@ -387,7 +387,7 @@
     const restMin = clampInt($("restMin").value, 0, 99, 1);
     const restSec = clampInt($("restSec").value, 0, 59, 0);
     const rounds = clampInt($("rounds").value, 1, 99, 3);
-    const sets = clampInt($("sets").value, 1, 50, 1);
+    const sets = clampInt($("sets").value, 1, 99, 1);
     const setRestSec = clampInt($("setRestSec").value, 0, 600, 60);
     const autoRest = $("autoRest").value === "off" ? "off" : "on";
     const prepSec = clampInt($("prepSec").value, 0, 60, 0);
@@ -482,7 +482,7 @@
 
   function readWorkoutFromBuilder() {
     const title = ($("workoutTitle")?.value || "").trim() || "カスタムメニュー";
-    const sets = clampInt($("builderSets")?.value, 1, 50, 1);
+    const sets = clampInt($("builderSets")?.value, 1, 99, 1);
     const setRestSec = clampInt($("builderSetRest")?.value, 0, 600, 60);
     const prepSec = clampInt($("prepSec")?.value, 0, 60, 0);
 
@@ -1442,8 +1442,8 @@
   function setupCountDialControls() {
     const configs = [
       { id: "rounds", max: 99, label: "ラウンド" },
-      { id: "sets", max: 50, label: "セット" },
-      { id: "builderSets", max: 50, label: "セット" }
+      { id: "sets", max: 99, label: "セット" },
+      { id: "builderSets", max: 99, label: "セット" }
     ];
     configs.forEach(({ id, max, label }) => {
       const source = $(id);
