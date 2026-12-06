@@ -4,7 +4,7 @@ const PREVIEW_CACHE_PREFIX = "frtp-preview-";
 const CORE_ASSETS = [
   "./", "./index.html", "./style.css", "./app.js",
   "./manifest.json", "./manifest.webmanifest",
-  "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"
+  "../icon.svg", "../icon-192.png", "../icon-512.png", "../apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
