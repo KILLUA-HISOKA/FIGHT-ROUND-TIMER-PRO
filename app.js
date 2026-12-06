@@ -344,7 +344,13 @@
   function updateFocusLayout() {
     const isActiveSession = timerState.status === "running" || timerState.status === "paused";
     const hideSetup = isActiveSession && !forceShowSetupDuringRun;
-    document.body.classList.toggle("is-focus-mode", hideSetup);
+    const isPortraitTimerLayout = typeof window.matchMedia === "function"
+      && window.matchMedia("(orientation: portrait) and (max-width: 1100px)").matches;
+
+    // Portrait uses one shared layout for ready/running/paused.
+    // Only setup-panel visibility changes; legacy focus CSS is not activated.
+    document.body.classList.toggle("is-portrait-active", hideSetup && isPortraitTimerLayout);
+    document.body.classList.toggle("is-focus-mode", hideSetup && !isPortraitTimerLayout);
 
     const toggleBtn = $("togglePanelsBtn");
     if (toggleBtn) {
@@ -353,6 +359,16 @@
       toggleBtn.setAttribute("aria-expanded", document.body.classList.contains("portrait-settings-open") ? "true" : "false");
     }
   }
+
+  if (typeof window.matchMedia === "function") {
+    const portraitTimerQuery = window.matchMedia("(orientation: portrait) and (max-width: 1100px)");
+    if (typeof portraitTimerQuery.addEventListener === "function") {
+      portraitTimerQuery.addEventListener("change", updateFocusLayout);
+    } else if (typeof portraitTimerQuery.addListener === "function") {
+      portraitTimerQuery.addListener(updateFocusLayout);
+    }
+  }
+  window.addEventListener("orientationchange", updateFocusLayout, { passive: true });
 
   // =========================================================
   // ワークアウト構成 & ビルダー管理
@@ -371,7 +387,7 @@
     const restMin = clampInt($("restMin").value, 0, 99, 1);
     const restSec = clampInt($("restSec").value, 0, 59, 0);
     const rounds = clampInt($("rounds").value, 1, 99, 3);
-    const sets = clampInt($("sets").value, 1, 50, 1);
+    const sets = clampInt($("sets").value, 1, 99, 1);
     const setRestSec = clampInt($("setRestSec").value, 0, 600, 60);
     const autoRest = $("autoRest").value === "off" ? "off" : "on";
     const prepSec = clampInt($("prepSec").value, 0, 60, 0);
@@ -466,7 +482,7 @@
 
   function readWorkoutFromBuilder() {
     const title = ($("workoutTitle")?.value || "").trim() || "カスタムメニュー";
-    const sets = clampInt($("builderSets")?.value, 1, 50, 1);
+    const sets = clampInt($("builderSets")?.value, 1, 99, 1);
     const setRestSec = clampInt($("builderSetRest")?.value, 0, 600, 60);
     const prepSec = clampInt($("prepSec")?.value, 0, 60, 0);
 
@@ -667,16 +683,20 @@
 
     $("clock").textContent = formatTime(shownSec);
     $("stepTitle").textContent = step.title;
-    // 下部表示：左に次のステップ、右に残りセット数（ラウンド数）を表示。
-    const remainingRounds = Math.max(0, step.totalRoundsInSet - step.roundIndex + 1);
-    $("roundLabel").textContent = `残りセット ${remainingRounds}`;
+    // 次のステップだけを表示。休憩の文字は省いて簡潔にする。
     $("nextPreview").textContent = next
-      ? `次のセット：${next.title}`
-      : "次のセット：終了";
+      ? next.title.replace(/休憩/g, "").trim()
+      : "終了";
     $("nextPreview").dataset.nextPhase = next
       ? (next.type === "rest" ? "rest" : next.type === "prep" ? "prep" : "round")
       : "finish";
     updateNextPreviewTheme($("nextPreview").dataset.nextPhase);
+
+    const remainingSetsNumber = $("remainingSetsNumber");
+    if (remainingSetsNumber) {
+      const remainingSets = timerState.status === "finished" ? 0 : Math.max(0, (step.totalSets || 1) - (step.setIndex || 1) + 1);
+      remainingSetsNumber.textContent = String(remainingSets);
+    }
 
     const totalRemBadge = $("totalRemainingBadge");
     if (totalRemBadge) {
@@ -701,7 +721,7 @@
       statusEl.dataset.phase = "ready";
       document.body.dataset.phase = "ready";
     } else {
-      const phaseLabel = step.type === "rest" ? "休憩" : step.type === "prep" ? "準備" : "ワークアウト";
+      const phaseLabel = step.type === "rest" ? "インターバル" : step.type === "prep" ? "準備" : "ワークアウト";
       statusEl.textContent = phaseLabel;
       statusEl.dataset.phase = step.type;
       document.body.dataset.phase = step.type;
@@ -1376,11 +1396,19 @@
       direct.addEventListener("keydown", event => {
         if (event.key === "Enter") { direct.blur(); }
       });
-      switchBtn.addEventListener("click", () => {
+      switchBtn.addEventListener("click", event => {
+        // This button sits inside a label. Cancel the label's default activation
+        // so the hidden number input does not take focus instead of opening the dial.
+        event.preventDefault();
+        event.stopPropagation();
         const opening = dial.classList.contains("hidden");
         dial.classList.toggle("hidden", !opening);
         switchBtn.classList.toggle("is-active", opening);
-        if (opening) { direct.blur(); syncUI(); }
+        if (opening) {
+          direct.blur();
+          syncUI();
+          minSelect.focus({ preventScroll: true });
+        }
       });
       const onDialChange = () => apply(Number(minSelect.value) * 60 + Number(secSelect.value));
       minSelect.addEventListener("change", onDialChange);
@@ -1410,8 +1438,96 @@
     }
   }
 
+  // ラウンド数・セット数も時間欄と同じ▲▼ダイヤル式にする
+  function setupCountDialControls() {
+    const configs = [
+      { id: "rounds", max: 99, label: "ラウンド" },
+      { id: "sets", max: 99, label: "セット" },
+      { id: "builderSets", max: 99, label: "セット" }
+    ];
+    configs.forEach(({ id, max, label }) => {
+      const source = $(id);
+      const field = source?.closest("label");
+      if (!source || !field || field.querySelector(".count-dial-control")) return;
+      source.classList.add("time-source-hidden");
+      source.tabIndex = -1;
+      source.setAttribute("aria-hidden", "true");
+      const wrap = document.createElement("div");
+      wrap.className = "combined-time-control count-dial-control";
+      const direct = document.createElement("input");
+      direct.type = "text";
+      direct.inputMode = "numeric";
+      direct.autocomplete = "off";
+      direct.className = "combined-time-direct";
+      direct.setAttribute("aria-label", label + "数を直接入力");
+      direct.placeholder = "1";
+      const switchBtn = document.createElement("button");
+      switchBtn.type = "button";
+      switchBtn.className = "combined-time-switch";
+      switchBtn.setAttribute("aria-label", label + "数をダイヤル式で設定");
+      switchBtn.title = "ダイヤル式で設定";
+      const up = document.createElement("span");
+      up.className = "combined-time-arrow-up";
+      up.textContent = "▲";
+      const down = document.createElement("span");
+      down.className = "combined-time-arrow-down";
+      down.textContent = "▼";
+      switchBtn.append(up, down);
+      const dial = document.createElement("div");
+      dial.className = "combined-time-dial hidden";
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", label + "数");
+      for (let n = 1; n <= max; n++) {
+        const option = document.createElement("option");
+        option.value = String(n);
+        option.textContent = n + " " + label;
+        select.appendChild(option);
+      }
+      dial.appendChild(select);
+      wrap.append(direct, switchBtn, dial);
+      field.appendChild(wrap);
+      const clamp = value => Math.min(max, Math.max(1, Number.parseInt(value, 10) || 1));
+      const sync = () => {
+        const value = clamp(source.value);
+        if (document.activeElement !== direct) direct.value = String(value);
+        select.value = String(value);
+      };
+      const apply = value => {
+        source.value = String(clamp(value));
+        source.dispatchEvent(new Event("input", { bubbles: true }));
+        source.dispatchEvent(new Event("change", { bubbles: true }));
+        sync();
+      };
+      wrap._refreshCountUI = sync;
+      direct.addEventListener("focus", () => {
+        dial.classList.add("hidden");
+        switchBtn.classList.remove("is-active");
+      });
+      direct.addEventListener("change", () => apply(direct.value));
+      direct.addEventListener("keydown", event => {
+        if (event.key === "Enter") direct.blur();
+      });
+      switchBtn.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const opening = dial.classList.contains("hidden");
+        dial.classList.toggle("hidden", !opening);
+        switchBtn.classList.toggle("is-active", opening);
+        if (opening) {
+          direct.blur();
+          sync();
+          select.focus({ preventScroll: true });
+        }
+      });
+      select.addEventListener("change", () => apply(select.value));
+      source.addEventListener("input", sync);
+      source.addEventListener("change", sync);
+      sync();
+    });
+  }
+
   function refreshCombinedTimeControls() {
-    document.querySelectorAll(".combined-time-control").forEach(control => control._refreshTimeUI?.());
+    document.querySelectorAll(".combined-time-control").forEach(control => { control._refreshTimeUI?.(); control._refreshCountUI?.(); });
   }
 
   // =========================================================
@@ -1731,6 +1847,7 @@
     restoreAudioVisualPreferences();
     setupTimeWheels();
       setupCombinedTimeControls();
+    setupCountDialControls();
     bindEvents();
     restoreActiveSettings();
     refreshCombinedTimeControls();
