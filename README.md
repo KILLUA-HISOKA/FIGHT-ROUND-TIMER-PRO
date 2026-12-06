@@ -1,4 +1,4 @@
-# FIGHT ROUND TIMER PRO (Ver.5.9)
+# FIGHT ROUND TIMER PRO (Ver.5.9.1)
 
 格闘技・キックボクシング・ボクシング・MMAの練習向けに設計された、PWA対応Webトレーニングタイマーです。
 
@@ -208,3 +208,11 @@
 - 次のセット欄は、次フェーズのカスタマイズカラー連動を維持。
 - 縦画面の配置と横向き設定画面は変更せず維持。
 - Service WorkerキャッシュをVer.5.9へ更新。
+
+
+## Ver.5.9.1（旧PWAキャッシュの移行修正）
+- Ver.3.6以前の古いService Workerキャッシュが最新版を隠す問題に対応。
+- 旧 `sw.js` と `service-worker.js` の両方を移行用Service Workerに更新。
+- 起動時に旧キャッシュを削除し、HTML・CSS・JavaScriptをネットワーク優先で再取得。
+- アプリのService Worker登録先を `sw.js` に統一。
+- 画面表示・タイマー動作・設定機能は変更していません。
