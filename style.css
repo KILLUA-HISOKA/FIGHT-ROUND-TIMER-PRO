@@ -3735,3 +3735,23 @@ html body .timer-card>.timer-overlay-controls .control-play svg,
 html body .timer-card>.timer-overlay-controls .control-pause svg {
   fill:#facc15!important;
 }
+
+
+/* Ver.5.9.20 — force black play/pause button with yellow icon in every layout */
+html body #start.control-play,
+html body #pause.control-pause {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  border: 2px solid #000000 !important;
+  color: #ffe600 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html body #start.control-play svg,
+html body #pause.control-pause svg,
+html body #start.control-play svg path,
+html body #pause.control-pause svg path {
+  fill: #ffe600 !important;
+  color: #ffe600 !important;
+}
