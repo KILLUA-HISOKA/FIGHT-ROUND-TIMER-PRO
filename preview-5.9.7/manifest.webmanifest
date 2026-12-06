@@ -1,0 +1,17 @@
+{
+  "name": "FIGHT ROUND TIMER PRO",
+  "short_name": "ROUND TIMER",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "description": "R-18 Fight Round Timer",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
