@@ -1,4 +1,4 @@
-const CACHE_NAME = "fight-round-timer-v5.9-landscape-layout";
+const CACHE_NAME = "fight-round-timer-v5.9-refresh-20261207";
 const CORE_ASSETS = [
   "./",
   "./index.html",
