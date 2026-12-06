@@ -692,6 +692,12 @@
       : "finish";
     updateNextPreviewTheme($("nextPreview").dataset.nextPhase);
 
+    const remainingSetsNumber = $("remainingSetsNumber");
+    if (remainingSetsNumber) {
+      const remainingSets = timerState.status === "finished" ? 0 : Math.max(0, (step.totalSets || 1) - (step.setIndex || 1) + 1);
+      remainingSetsNumber.textContent = String(remainingSets);
+    }
+
     const totalRemBadge = $("totalRemainingBadge");
     if (totalRemBadge) {
       totalRemBadge.textContent = `全体残り ${formatTime(getTotalWorkoutRemainingSec(nowEpoch))}`;
