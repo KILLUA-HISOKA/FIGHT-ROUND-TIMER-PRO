@@ -62,6 +62,36 @@
     return Math.min(max, Math.max(min, n));
   }
 
+  // フェーズごとの背景色（端末内に保存）
+  const DEFAULT_PHASE_COLORS = { workout: "#d7ff00", interval: "#00e5ff", prep: "#ffb000" };
+  const PHASE_COLOR_KEY = "fightRoundTimerPhaseColorsV1";
+  function validHexColor(value, fallback) {
+    return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+  }
+  function applyPhaseColors(colors, save = false) {
+    const safeColors = {
+      workout: validHexColor(colors?.workout, DEFAULT_PHASE_COLORS.workout),
+      interval: validHexColor(colors?.interval, DEFAULT_PHASE_COLORS.interval),
+      prep: validHexColor(colors?.prep, DEFAULT_PHASE_COLORS.prep)
+    };
+    const root = document.documentElement;
+    root.style.setProperty("--neon-workout", safeColors.workout);
+    root.style.setProperty("--neon-rest", safeColors.interval);
+    root.style.setProperty("--neon-prep", safeColors.prep);
+    if ($("workoutColor")) $("workoutColor").value = safeColors.workout;
+    if ($("intervalColor")) $("intervalColor").value = safeColors.interval;
+    if ($("prepColor")) $("prepColor").value = safeColors.prep;
+    if (save) {
+      try { localStorage.setItem(PHASE_COLOR_KEY, JSON.stringify(safeColors)); } catch {}
+      if ($("colorSettingsMsg")) $("colorSettingsMsg").textContent = "カラーを保存しました";
+    }
+  }
+  function restorePhaseColors() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(PHASE_COLOR_KEY) || "null"); } catch {}
+    applyPhaseColors(saved || DEFAULT_PHASE_COLORS);
+  }
+
   function formatTime(secFloat) {
     const totalSec = Math.max(0, Math.ceil(secFloat));
     const m = Math.floor(totalSec / 60);
@@ -1146,6 +1176,17 @@
   // イベントリスナー登録
   // =========================================================
   function bindEvents() {
+    ["workoutColor", "intervalColor", "prepColor"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        applyPhaseColors({
+          workout: $("workoutColor").value,
+          interval: $("intervalColor").value,
+          prep: $("prepColor").value
+        }, true);
+      });
+    });
+    $("resetColors").addEventListener("click", () => applyPhaseColors(DEFAULT_PHASE_COLORS, true));
+
     $("start").addEventListener("click", () => {
       if (!isLocked) startTimer();
     });
@@ -1353,6 +1394,7 @@
   }
 
   function init() {
+    restorePhaseColors();
     bindEvents();
     restoreActiveSettings();
     renderPresetOptions();

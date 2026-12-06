@@ -820,3 +820,195 @@ footer span {
     margin: 10px 0;
   }
 }
+
+/* ===== R-18 LIGHT UI: Timer Plus inspired, no black background ===== */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --panel-alt: #f4f6f9;
+  --line: #dce1e8;
+  --red: #e53945;
+  --red-hover: #c92e39;
+  --green: #159957;
+  --amber: #d88908;
+  --blue: #2878b9;
+  --text: #202633;
+  --muted: #687386;
+}
+
+html, body { background: #f3f5f8 !important; color: #202633 !important; }
+body { background: linear-gradient(180deg, #ffffff 0%, #f1f3f7 100%) !important; }
+body[data-phase="round"] { background: linear-gradient(180deg, #fff5f5 0%, #f7f8fb 100%) !important; }
+body[data-phase="rest"] { background: linear-gradient(180deg, #f0fbf5 0%, #f7f8fb 100%) !important; }
+body[data-phase="prep"] { background: linear-gradient(180deg, #fff9ed 0%, #f7f8fb 100%) !important; }
+body[data-phase="paused"] { background: linear-gradient(180deg, #f0f6ff 0%, #f7f8fb 100%) !important; }
+
+header {
+  background: rgba(255,255,255,.94) !important;
+  border-bottom: 1px solid #e4e8ee !important;
+  box-shadow: 0 2px 12px rgba(28,39,58,.05);
+}
+.brand strong { color: #202633; }
+.brand small { color: #7a8494; }
+.mark { background: #e53945; color: #fff; border-radius: 11px; }
+
+.timer-card, .panel-card {
+  background: #fff !important;
+  color: #202633 !important;
+  border: 1px solid #e2e6ed !important;
+  box-shadow: 0 8px 28px rgba(31,45,68,.08) !important;
+}
+body[data-phase="round"] .timer-card { background: #fff !important; border-color: #f0b8bd !important; }
+body[data-phase="rest"] .timer-card { background: #fff !important; border-color: #b9e5cb !important; }
+body[data-phase="prep"] .timer-card { background: #fff !important; border-color: #f0d7a5 !important; }
+.status { color: #df3541 !important; }
+.step-title { color: #303949 !important; }
+.clock { color: #182131 !important; font-variant-numeric: tabular-nums; }
+.round { color: #5f6b7d !important; }
+.next-preview { color: #687386 !important; }
+.total-rem-badge, .wake-badge { background: #f1f3f7 !important; color: #586477 !important; border-color: #e1e5ec !important; }
+.progress { background: #e9edf3 !important; }
+.progress > div, #progress { background: #e53945 !important; }
+
+button, input, select, textarea { color: #273142; }
+button { background: #f2f4f7; border-color: #dce1e8; color: #303a4a; }
+button:hover:not(:disabled) { background: #e9edf3; }
+button.primary, button.primary-sm, #start { background: #e53945 !important; color: #fff !important; border-color: #e53945 !important; }
+button.primary:hover:not(:disabled), button.primary-sm:hover:not(:disabled), #start:hover:not(:disabled) { background: #c92e39 !important; }
+button.accent-outline { color: #d8323e !important; border-color: #e9a5aa !important; background: #fff !important; }
+button.ghost { background: #fff !important; color: #465267 !important; border-color: #dce1e8 !important; }
+button.danger { background: #fff3f3 !important; color: #c92e39 !important; border-color: #efc4c7 !important; }
+button:disabled { opacity: .45; }
+
+.tabs { background: #edf0f5 !important; border: 1px solid #e0e5ec !important; }
+.tab-btn { background: transparent !important; color: #657084 !important; }
+.tab-btn.active { background: #fff !important; color: #d8323e !important; box-shadow: 0 2px 8px rgba(30,43,65,.08); }
+.panel-head h2, .quick-launch-label { color: #253044 !important; }
+.badge-sub { background: #fff0f1 !important; color: #d8323e !important; }
+label { color: #485468 !important; }
+input, select, textarea {
+  background: #fff !important;
+  color: #202633 !important;
+  border: 1px solid #d8dee7 !important;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(229,57,69,.18); border-color: #e53945 !important; }
+.sub-desc, .note, .quick-launch-hint, .status-msg { color: #687386 !important; }
+.quick-launch-section { background: #fff !important; border: 1px solid #e2e6ed !important; border-radius: 16px; padding: 16px; box-shadow: 0 6px 20px rgba(31,45,68,.05); }
+.quick-preset, .quick-presets-bar button, .step-item, .history-item { background: #f6f7fa !important; color: #303a4a !important; border-color: #e0e5ec !important; }
+.lock-banner { background: #fff8e9 !important; color: #80520a !important; border-color: #e8c77e !important; }
+footer { color: #8b94a3 !important; }
+
+/* Timer focus mode remains bright and highly readable */
+body.is-focus-mode { background: #f3f5f8 !important; }
+body.is-focus-mode .timer-card { background: #fff !important; box-shadow: 0 12px 36px rgba(31,45,68,.10) !important; }
+body.is-focus-mode .round { color: #566174 !important; }
+body.is-focus-mode .next-preview { color: #687386 !important; }
+
+@media (max-width: 520px) {
+  .timer-card { border-radius: 20px; }
+  .clock { letter-spacing: -.045em; }
+}
+
+/* R-18 NEON PHASE THEME v3.5 */
+:root {
+  --neon-workout: #d7ff00;
+  --neon-rest: #00e5ff;
+  --neon-prep: #ffb000;
+  --ink: #101a2b;
+}
+
+/* 通常時は明るいベース。ワークアウトと休憩で画面全体の色を切り替える */
+body {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%) !important;
+  transition: background .28s ease, color .28s ease;
+}
+body[data-phase="round"] {
+  background: var(--neon-workout) !important;
+}
+body[data-phase="rest"] {
+  background: var(--neon-rest) !important;
+}
+body[data-phase="prep"] {
+  background: var(--neon-prep) !important;
+}
+body[data-phase="paused"] {
+  background: linear-gradient(145deg, #e8edff 0%, #b9c8ff 100%) !important;
+}
+
+/* フェーズ色をカードにも反映し、ひと目で状態を判別 */
+body[data-phase="round"] .timer-card {
+  background: rgba(255,255,255,.28) !important;
+  border: 2px solid rgba(16,26,43,.24) !important;
+  box-shadow: 0 14px 36px rgba(65,91,0,.14) !important;
+}
+body[data-phase="rest"] .timer-card {
+  background: rgba(255,255,255,.30) !important;
+  border: 2px solid rgba(0,65,83,.22) !important;
+  box-shadow: 0 14px 36px rgba(0,90,110,.14) !important;
+}
+body[data-phase="prep"] .timer-card {
+  background: rgba(255,255,255,.34) !important;
+  border: 2px solid rgba(92,55,0,.20) !important;
+}
+body[data-phase="round"] .clock,
+body[data-phase="rest"] .clock,
+body[data-phase="prep"] .clock,
+body[data-phase="round"] .step-title,
+body[data-phase="rest"] .step-title,
+body[data-phase="prep"] .step-title,
+body[data-phase="round"] .round,
+body[data-phase="rest"] .round,
+body[data-phase="prep"] .round,
+body[data-phase="round"] .next-preview,
+body[data-phase="rest"] .next-preview,
+body[data-phase="prep"] .next-preview {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+}
+body[data-phase="round"] .status {
+  color: #263800 !important;
+  background: rgba(255,255,255,.48) !important;
+}
+body[data-phase="rest"] .status {
+  color: #003d4c !important;
+  background: rgba(255,255,255,.52) !important;
+}
+body[data-phase="prep"] .status {
+  color: #573500 !important;
+  background: rgba(255,255,255,.5) !important;
+}
+body[data-phase="round"] .progress,
+body[data-phase="rest"] .progress,
+body[data-phase="prep"] .progress {
+  background: rgba(16,26,43,.16) !important;
+}
+body[data-phase="round"] .progress > div { background: #263800 !important; }
+body[data-phase="rest"] .progress > div { background: #004b5b !important; }
+body[data-phase="prep"] .progress > div { background: #754700 !important; }
+
+/* 待機中の画面でも蛍光色をアクセントに */
+.mark { background: #d7ff00 !important; color: #101a2b !important; }
+button.primary, button.primary-sm, #start {
+  background: #d7ff00 !important;
+  color: #101a2b !important;
+  border: 1px solid #a7c900 !important;
+  box-shadow: 0 5px 0 rgba(93,119,0,.18);
+}
+button.primary:hover:not(:disabled), button.primary-sm:hover:not(:disabled), #start:hover:not(:disabled) {
+  background: #c5ef00 !important;
+}
+.progress > div { background: #b7dc00 !important; }
+
+
+/* Custom phase color controls */
+.color-customizer { margin-top: 18px; padding: 18px; border: 1px solid #dce2eb; border-radius: 16px; background: #f8fafc; }
+.color-head { margin-bottom: 12px; }
+.color-head h3 { margin: 0; font-size: 1rem; }
+.color-picker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.color-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #e1e6ee; color: #202633; }
+.color-choice span { font-weight: 700; font-size: .92rem; }
+.color-choice input[type="color"] { width: 100%; height: 48px; padding: 3px; border: 1px solid #cbd3df; border-radius: 9px; background: #fff; cursor: pointer; }
+.color-choice small { color: #687386; font-size: .78rem; }
+.color-actions { margin-top: 12px; }
+@media (max-width: 600px) { .color-picker-grid { grid-template-columns: 1fr; } .color-choice { display: grid; grid-template-columns: 1fr 76px; align-items: center; } .color-choice input[type="color"] { grid-column: 2; grid-row: 1 / span 2; } .color-choice small { grid-column: 1; } }

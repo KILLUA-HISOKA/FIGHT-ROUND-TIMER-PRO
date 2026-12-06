@@ -5,9 +5,9 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#101114",
-  "theme_color": "#101114",
-  "description": "格闘技・キックボクシング用トレーニングタイマー Ver.3.2",
+  "background_color": "#f3f5f8",
+  "theme_color": "#f3f5f8",
+  "description": "格闘技・キックボクシング用トレーニングタイマー Ver.3.4",
   "icons": [
     {
       "src": "./icon-192.png",

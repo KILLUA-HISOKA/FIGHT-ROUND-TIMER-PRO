@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101114">
-  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.3.3">
+  <meta name="theme-color" content="#f3f5f8">
+  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.3.6">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
-  <title>FIGHT ROUND TIMER PRO | Ver.3.3</title>
+  <title>FIGHT ROUND TIMER PRO | Ver.3.6</title>
 </head>
 <body data-phase="ready">
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
       <span class="mark">R</span>
       <div>
         <strong>FIGHT ROUND TIMER PRO</strong>
-        <small>VER.3.3 · FOCUS ROUND TIMER</small>
+        <small>VER.3.6 · CUSTOM NEON COLORS</small>
       </div>
     </div>
     <div class="header-actions">
@@ -130,6 +130,21 @@
             </select>
           </label>
         </div>
+        <div class="color-customizer" aria-label="画面カラー設定">
+          <div class="panel-head color-head">
+            <h3>画面カラーをカスタマイズ</h3>
+            <span class="badge-sub">好きな色を選べます</span>
+          </div>
+          <div class="color-picker-grid">
+            <label class="color-choice"><span>ワークアウト中</span><input id="workoutColor" type="color" value="#d7ff00"><small>ラウンド中の背景色</small></label>
+            <label class="color-choice"><span>インターバル中</span><input id="intervalColor" type="color" value="#00e5ff"><small>休憩中の背景色</small></label>
+            <label class="color-choice"><span>開始前カウント</span><input id="prepColor" type="color" value="#ffb000"><small>準備中の背景色</small></label>
+          </div>
+          <div class="row color-actions">
+            <button id="resetColors" type="button" class="ghost">初期カラーに戻す</button>
+            <span id="colorSettingsMsg" class="status-msg" aria-live="polite">色を選ぶとすぐ反映・自動保存されます</span>
+          </div>
+        </div>
         <div class="row">
           <button id="apply" type="button" class="primary-sm">基本設定を反映</button>
           <button id="testSound" type="button" class="ghost">音声・ゴング・点滅テスト</button>
@@ -207,7 +222,7 @@
     </div>
   </main>
 
-  <footer>FIGHT ROUND TIMER PRO <span>VER.3.3</span></footer>
+  <footer>FIGHT ROUND TIMER PRO <span>VER.3.5</span></footer>
   <script src="./app.js"></script>
 </body>
 </html>
