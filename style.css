@@ -3643,3 +3643,31 @@ body.portrait-settings-open #setupPanels .tab-panel.active {
     width:clamp(54px,8vh,66px) !important;height:clamp(54px,8vh,66px) !important;
   }
 }
+
+
+/* Ver.5.9.5 STAGING: match READY header/footer heights to focus states. */
+@media (orientation: portrait) and (max-width: 700px) {
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .timer-card {
+    grid-template-rows: clamp(74px, 10vh, 88px) minmax(0, 1fr) clamp(74px, 10vh, 88px) 3px !important;
+  }
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .status-row {
+    grid-row: 1 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .timer-display-wrap {
+    grid-row: 2 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .timer-overlay-controls .control-play,
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .timer-overlay-controls .control-pause {
+    grid-row: 3 !important;
+    align-self: center !important;
+  }
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .next-preview,
+  html body:not(.is-focus-mode):not(.portrait-settings-open) .round {
+    grid-row: 3 !important;
+    height: 100% !important;
+  }
+}
