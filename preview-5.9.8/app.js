@@ -687,8 +687,8 @@
     const remainingRounds = Math.max(0, step.totalRoundsInSet - step.roundIndex + 1);
     $("roundLabel").textContent = `残りセット ${remainingRounds}`;
     $("nextPreview").textContent = next
-      ? `次のセット：${next.title}`
-      : "次のセット：終了";
+      ? next.title
+      : "終了";
     $("nextPreview").dataset.nextPhase = next
       ? (next.type === "rest" ? "rest" : next.type === "prep" ? "prep" : "round")
       : "finish";
