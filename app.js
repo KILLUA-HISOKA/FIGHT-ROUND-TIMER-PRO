@@ -81,6 +81,9 @@
     if ($("workoutColor")) $("workoutColor").value = safeColors.workout;
     if ($("intervalColor")) $("intervalColor").value = safeColors.interval;
     if ($("prepColor")) $("prepColor").value = safeColors.prep;
+    // Update the next-step footer immediately when a user changes phase colors.
+    const nextPreview = $("nextPreview");
+    if (nextPreview?.dataset?.nextPhase) updateNextPreviewTheme(nextPreview.dataset.nextPhase);
     if (save) {
       try { localStorage.setItem(PHASE_COLOR_KEY, JSON.stringify(safeColors)); } catch {}
       if ($("colorSettingsMsg")) $("colorSettingsMsg").textContent = "カラーを保存しました";
@@ -90,6 +93,34 @@
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(PHASE_COLOR_KEY) || "null"); } catch {}
     applyPhaseColors(saved || DEFAULT_PHASE_COLORS);
+  }
+
+  // The "next set" footer uses the color of the NEXT phase, not the current one.
+  // Use a readable foreground color even when the user chooses a dark custom color.
+  function readableTextColor(backgroundColor) {
+    const match = String(backgroundColor || "").trim().match(/^#([0-9a-f]{6})$/i);
+    if (!match) return "#101114";
+    const hex = match[1];
+    const channels = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const linear = channels.map((c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    return luminance > 0.42 ? "#101114" : "#ffffff";
+  }
+
+  function updateNextPreviewTheme(phase) {
+    const preview = $("nextPreview");
+    if (!preview) return;
+    if (phase === "finish") {
+      preview.style.setProperty("--next-preview-bg", "#17191f");
+      preview.style.setProperty("--next-preview-text", "#ffffff");
+      return;
+    }
+    const rootStyles = getComputedStyle(document.documentElement);
+    const colorVar = phase === "rest" ? "--neon-rest" : phase === "prep" ? "--neon-prep" : "--neon-workout";
+    const fallback = phase === "rest" ? "#00e5ff" : phase === "prep" ? "#ffb000" : "#d7ff00";
+    const color = rootStyles.getPropertyValue(colorVar).trim() || fallback;
+    preview.style.setProperty("--next-preview-bg", color);
+    preview.style.setProperty("--next-preview-text", readableTextColor(color));
   }
 
   function formatTime(secFloat) {
@@ -636,14 +667,16 @@
 
     $("clock").textContent = formatTime(shownSec);
     $("stepTitle").textContent = step.title;
-    $("roundLabel").textContent = `残りラウンド ${Math.max(0, step.totalRoundsInSet - step.roundIndex + 1)}`;
-    const remainingSets = Math.max(0, step.totalSets - step.setIndex);
+    // 下部表示：左に次のステップ、右に残りセット数（ラウンド数）を表示。
+    const remainingRounds = Math.max(0, step.totalRoundsInSet - step.roundIndex + 1);
+    $("roundLabel").textContent = `残りセット ${remainingRounds}`;
     $("nextPreview").textContent = next
-      ? `次：${next.title}　残りセット ${remainingSets}`
-      : `次：終了　残りセット ${remainingSets}`;
+      ? `次のセット：${next.title}`
+      : "次のセット：終了";
     $("nextPreview").dataset.nextPhase = next
       ? (next.type === "rest" ? "rest" : next.type === "prep" ? "prep" : "round")
       : "finish";
+    updateNextPreviewTheme($("nextPreview").dataset.nextPhase);
 
     const totalRemBadge = $("totalRemainingBadge");
     if (totalRemBadge) {
@@ -686,11 +719,24 @@
       document.querySelector(".progress")?.setAttribute("aria-valuenow", String(Math.round(clamped)));
     }
 
+    // 再生／一時停止は「running」のときだけ一時停止を表示する。
+    // hidden属性も併用し、横画面用CSSのdisplay指定に負けないようにする。
     const isRunning = timerState.status === "running";
-    $("start").classList.toggle("is-hidden-control", isRunning);
-    $("pause").classList.toggle("is-hidden-control", !isRunning);
-    $("start").disabled = isRunning;
-    $("pause").disabled = !isRunning;
+    const startButton = $("start");
+    const pauseButton = $("pause");
+    if (startButton && pauseButton) {
+      startButton.hidden = isRunning;
+      pauseButton.hidden = !isRunning;
+      startButton.classList.toggle("is-hidden-control", isRunning);
+      pauseButton.classList.toggle("is-hidden-control", !isRunning);
+      startButton.setAttribute("aria-hidden", String(isRunning));
+      pauseButton.setAttribute("aria-hidden", String(!isRunning));
+      startButton.tabIndex = isRunning ? -1 : 0;
+      pauseButton.tabIndex = isRunning ? 0 : -1;
+      startButton.disabled = isRunning;
+      pauseButton.disabled = !isRunning;
+    }
+    document.body.dataset.timerStatus = timerState.status;
     updateFocusLayout();
   }
 
