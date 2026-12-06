@@ -1,4 +1,4 @@
-/* FIGHT ROUND TIMER PRO - cache migration worker Ver.5.9.6 */
+/* FIGHT ROUND TIMER PRO - republish Ver.5.9.19 */
 const CACHE_NAME = "fight-round-timer-v5.9.19";
 const CORE_ASSETS = ["./","./index.html","./style.css","./app.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await c.addAll(CORE_ASSETS);await self.skipWaiting();})()));
