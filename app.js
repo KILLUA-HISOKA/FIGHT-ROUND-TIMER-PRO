@@ -144,8 +144,8 @@
     return audioCtx;
   }
 
-  function playGong(type = "gong") {
-    const mode = $("gong")?.value || "classic";
+  function playGong(type = "gong", modeOverride = null) {
+    const mode = modeOverride || $("gong")?.value || "classic";
     if (mode === "off") return;
 
     const ctx = ensureAudioContext();
@@ -196,6 +196,17 @@
     } catch {
       // ignore
     }
+  }
+
+  function playRoundEndSound() {
+    const mode = $("roundEndSound")?.value || "classic";
+    if (mode === "off") return;
+    if (mode === "double") {
+      playGong("warning", "electronic");
+      window.setTimeout(() => playGong("warning", "electronic"), 220);
+      return;
+    }
+    playGong("gong", mode);
   }
 
   function speakText(text, uniqueKey) {
@@ -328,6 +339,7 @@
       prepSec,
       mode: $("mode").value === "up" ? "up" : "down",
       gong: ["classic", "electronic", "off"].includes($("gong").value) ? $("gong").value : "classic",
+      roundEndSound: ["classic", "electronic", "double", "off"].includes($("roundEndSound").value) ? $("roundEndSound").value : "classic",
       voice: $("voice").value === "off" ? "off" : "on"
     };
   }
@@ -644,8 +656,11 @@
       document.querySelector(".progress")?.setAttribute("aria-valuenow", String(Math.round(clamped)));
     }
 
-    $("start").disabled = timerState.status === "running";
-    $("pause").disabled = timerState.status !== "running";
+    const isRunning = timerState.status === "running";
+    $("start").classList.toggle("is-hidden-control", isRunning);
+    $("pause").classList.toggle("is-hidden-control", !isRunning);
+    $("start").disabled = isRunning;
+    $("pause").disabled = !isRunning;
     updateFocusLayout();
   }
 
@@ -668,7 +683,8 @@
     stopTickLoop();
     releaseWakeLock();
 
-    playGong("finish");
+    if (getCurrentStep().type === "round") playRoundEndSound();
+    else playGong("finish");
     triggerScreenFlash(3);
     speakText("トレーニング終了", "workout-finish");
     saveHistoryRecord(nowEpoch);
@@ -696,7 +712,8 @@
 
       if (nowEpoch < timerState.stepEndEpochMs) {
         const nextStep = getCurrentStep();
-        playGong("gong");
+        if (finishedStep.type === "round") playRoundEndSound();
+        else playGong("gong");
         if (!isBackgroundCatchup) {
           triggerScreenFlash(2);
           if (nextStep.type === "rest") {
@@ -894,6 +911,7 @@
     $("autoRest").value = item.autoRest === "off" ? "off" : "on";
     if (item.mode) $("mode").value = item.mode === "up" ? "up" : "down";
     if (item.gong && ["classic", "electronic", "off"].includes(item.gong)) $("gong").value = item.gong;
+    if (item.roundEndSound && ["classic", "electronic", "double", "off"].includes(item.roundEndSound)) $("roundEndSound").value = item.roundEndSound;
     if (item.voice) $("voice").value = item.voice === "off" ? "off" : "on";
     if (item.prepSec !== undefined) $("prepSec").value = clampInt(item.prepSec, 0, 60, 3);
 
@@ -1072,6 +1090,7 @@
     $("autoRest").value = q.autoRest === "off" ? "off" : "on";
     $("mode").value = q.mode === "up" ? "up" : "down";
     $("gong").value = ["classic", "electronic", "off"].includes(q.gong) ? q.gong : "classic";
+    $("roundEndSound").value = ["classic", "electronic", "double", "off"].includes(q.roundEndSound) ? q.roundEndSound : "classic";
     $("voice").value = q.voice === "off" ? "off" : "on";
     $("prepSec").value = clampInt(q.prepSec, 0, 60, 3);
     selectedQuickMenuId = typeof saved.selectedQuickMenuId === "string" ? saved.selectedQuickMenuId : "";

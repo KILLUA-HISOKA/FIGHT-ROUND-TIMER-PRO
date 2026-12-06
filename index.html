@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.3.7">
+  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.3.9">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
@@ -12,7 +12,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
-  <title>FIGHT ROUND TIMER PRO | Ver.3.7</title>
+  <title>FIGHT ROUND TIMER PRO | Ver.3.9</title>
 </head>
 <body data-phase="ready">
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
       <span class="mark">R</span>
       <div>
         <strong>FIGHT ROUND TIMER PRO</strong>
-        <small>VER.3.7 · ICON CONTROLS</small>
+        <small>VER.3.9 · TIMER OVERLAY</small>
       </div>
     </div>
     <div class="header-actions">
@@ -47,7 +47,20 @@
       </div>
 
       <div class="step-title" id="stepTitle">ラウンド 1</div>
-      <div class="clock" id="clock">03:00</div>
+      <div class="timer-display-wrap">
+        <div class="clock" id="clock">03:00</div>
+        <div class="controls icon-controls timer-overlay-controls" aria-label="タイマー操作">
+          <button id="start" type="button" class="control-icon control-play" aria-label="再生・再開" title="再生・再開">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>再生</span>
+          </button>
+          <button id="pause" type="button" class="control-icon control-pause" aria-label="停止・一時停止" title="停止・一時停止">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg><span>停止</span>
+          </button>
+          <button id="reset" type="button" class="control-icon control-reset" aria-label="リセット" title="リセット">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H2.8L7 4.8 11.2 9H8.1A4.5 4.5 0 1 0 12 7.5z"/></svg><span>リセット</span>
+          </button>
+        </div>
+      </div>
       <div class="round" id="roundLabel">ROUND 1 / 3 · SET 1 / 1</div>
       <div class="next-preview" id="nextPreview">次: インターバル休憩 (01:00)</div>
 
@@ -55,17 +68,6 @@
         <div id="progress"></div>
       </div>
 
-      <div class="controls icon-controls" aria-label="タイマー操作">
-        <button id="start" type="button" class="control-icon control-play" aria-label="再生・練習開始" title="再生・練習開始">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>再生</span>
-        </button>
-        <button id="pause" type="button" class="control-icon control-pause" aria-label="一時停止" title="一時停止" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg><span>一時停止</span>
-        </button>
-        <button id="reset" type="button" class="control-icon control-reset" aria-label="リセット" title="リセット">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H2.8L7 4.8 11.2 9H8.1A4.5 4.5 0 1 0 12 7.5z"/></svg><span>リセット</span>
-        </button>
-      </div>
     </section>
 
     <!-- 普段使う定番メニュー・ワンタップ呼び出しバー（待機時に表示） -->
@@ -112,11 +114,19 @@
               <option value="up">カウントアップ</option>
             </select>
           </label>
-          <label>ゴング音
+          <label>ゴング音（開始・切替）
             <select id="gong">
               <option value="classic">ゴング風</option>
               <option value="electronic">電子音</option>
               <option value="off">消音（画面点滅のみ）</option>
+            </select>
+          </label>
+          <label>ラウンド終了音
+            <select id="roundEndSound">
+              <option value="classic">ゴング風</option>
+              <option value="electronic">電子音</option>
+              <option value="double">電子音（2回）</option>
+              <option value="off">消音</option>
             </select>
           </label>
           <label>音声カウントダウン
@@ -226,7 +236,7 @@
     </div>
   </main>
 
-  <footer>FIGHT ROUND TIMER PRO <span>VER.3.5</span></footer>
+  <footer>FIGHT ROUND TIMER PRO <span>VER.3.9</span></footer>
   <script src="./app.js"></script>
 </body>
 </html>

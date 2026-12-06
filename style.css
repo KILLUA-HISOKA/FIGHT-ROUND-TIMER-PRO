@@ -1048,3 +1048,101 @@ button.primary:hover:not(:disabled), button.primary-sm:hover:not(:disabled), #st
   .icon-controls .control-icon svg { width: 28px; height: 28px; }
   .icon-controls .control-icon span { font-size: 12px; }
 }
+
+
+/* Ver.3.8: translucent controls over timer digits */
+.timer-display-wrap { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; }
+.timer-display-wrap .clock { width: 100%; }
+.timer-overlay-controls { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); z-index: 3; width: min(100%, 420px); margin: 0; display: flex; justify-content: center; gap: 12px; pointer-events: none; }
+.timer-overlay-controls .control-icon { pointer-events: auto; width: 76px; min-height: 58px; padding: 7px 9px; border-radius: 15px; background: rgba(255,255,255,.18) !important; border: 1px solid rgba(255,255,255,.38) !important; color: #182131 !important; box-shadow: 0 4px 18px rgba(0,0,0,.12); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); opacity: .78; }
+.timer-overlay-controls .control-icon svg { width: 25px; height: 25px; }
+.timer-overlay-controls .control-icon span { font-size: 11px; }
+.timer-overlay-controls .control-icon:active:not(:disabled) { opacity: 1; transform: scale(.94); }
+.timer-overlay-controls .is-hidden-control { display: none !important; }
+@media (max-width: 520px) { .timer-overlay-controls { bottom: 0; gap: 8px; } .timer-overlay-controls .control-icon { width: 68px; min-height: 52px; } .timer-display-wrap .clock { padding-bottom: 20px; } }
+
+
+/* Ver.3.9 landscape focus layout */
+@media (orientation: landscape) and (max-height: 650px) {
+  html, body { min-height:100%; height:100%; overflow-x:hidden; }
+  body { padding:0 !important; }
+  body > header, body > footer, #setupPanels, .quick-launch-section, #lockBanner {
+    display:none !important;
+  }
+  #appMain {
+    width:100%; max-width:none; min-height:100dvh; height:100dvh;
+    margin:0 !important;
+    padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+      max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) !important;
+    display:flex; align-items:stretch; justify-content:stretch;
+  }
+  .timer-card {
+    position:relative; width:100%; min-height:0; height:100%;
+    margin:0 !important; padding:8px 5vw 10px !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    display:grid; grid-template-rows:auto minmax(0,1fr) auto auto;
+    align-items:center; justify-items:center; gap:2px; overflow:hidden;
+  }
+  .status-row { display:none !important; }
+  .step-title {
+    grid-row:1; margin:0 !important; font-size:clamp(22px,5.5vh,54px) !important;
+    line-height:1.05; color:#111 !important; text-align:center; z-index:1;
+  }
+  .timer-display-wrap {
+    grid-row:2; position:relative; width:100%; min-height:0; height:100%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .clock {
+    margin:0 !important; width:100%; text-align:center;
+    font-size:clamp(100px,39vh,390px) !important; line-height:.9 !important;
+    letter-spacing:-.055em; color:#050505 !important; text-shadow:none !important;
+    white-space:nowrap;
+  }
+  .round {
+    grid-row:3; align-self:end; justify-self:start;
+    font-size:clamp(18px,4.2vh,38px) !important; letter-spacing:.02em;
+    color:#111 !important; margin:0 0 0 1vw; z-index:2;
+  }
+  .next-preview {
+    grid-row:3; align-self:end; justify-self:center; max-width:70%;
+    margin:0 !important; padding:3px 14px; border-radius:8px;
+    background:rgba(255,255,255,.34); color:#111 !important;
+    font-size:clamp(16px,3.6vh,32px) !important; font-weight:800;
+    text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; z-index:2;
+  }
+  .progress {
+    grid-row:4; width:100%; height:5px !important; margin:7px 0 0 !important;
+    background:rgba(0,0,0,.16) !important;
+  }
+  .progress > div, #progress { background:rgba(0,0,0,.6) !important; }
+  .timer-overlay-controls {
+    position:absolute; inset:0; display:flex !important; align-items:flex-start;
+    justify-content:space-between; flex-wrap:nowrap !important; gap:12px;
+    padding:0; pointer-events:none; z-index:5;
+  }
+  .timer-overlay-controls .control-icon {
+    pointer-events:auto; width:clamp(54px,13vh,100px); height:clamp(54px,13vh,100px);
+    min-width:0; min-height:0; padding:10px; margin:0;
+    border:0 !important; border-radius:50% !important;
+    background:rgba(20,20,20,.88) !important; color:#fff !important;
+    box-shadow:0 3px 14px rgba(0,0,0,.18); opacity:.82;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .timer-overlay-controls .control-icon svg { width:62%; height:62%; fill:currentColor; }
+  .timer-overlay-controls .control-icon span { display:none !important; }
+  .timer-overlay-controls .control-play,
+  .timer-overlay-controls .control-pause { order:3; margin-left:auto; }
+  .timer-overlay-controls .control-reset { order:1; }
+  .timer-overlay-controls .control-icon:active { transform:scale(.94); opacity:1; }
+  body.is-focus-mode main { min-height:100dvh !important; margin:0 !important; }
+  body.is-focus-mode .timer-card { padding:8px 5vw 10px !important; }
+  body.is-focus-mode .clock { font-size:clamp(100px,39vh,390px) !important; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .step-title { font-size:clamp(18px,5vh,34px) !important; }
+  .clock { font-size:clamp(84px,36vh,260px) !important; }
+  .round, .next-preview { font-size:clamp(14px,3.5vh,24px) !important; }
+  .timer-overlay-controls .control-icon {
+    width:clamp(46px,11vh,72px); height:clamp(46px,11vh,72px);
+  }
+}
