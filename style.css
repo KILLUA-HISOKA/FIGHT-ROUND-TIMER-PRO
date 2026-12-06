@@ -3671,3 +3671,392 @@ body.portrait-settings-open #setupPanels .tab-panel.active {
     height: 100% !important;
   }
 }
+
+
+/* =========================================================
+   Ver.5.9.6 STAGING — portrait top/bottom visual unification.
+   Same row heights, phase label and fixed gear/reset coordinates
+   in READY, RUNNING and PAUSED states. Settings/landscape excluded.
+   ========================================================= */
+@media (orientation: portrait) and (max-width: 700px) {
+  html body:not(.portrait-settings-open),
+  html body.is-focus-mode:not(.portrait-settings-open) {
+    padding: 0 !important;
+  }
+
+  html body:not(.portrait-settings-open) > header,
+  html body.is-focus-mode:not(.portrait-settings-open) > header {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    pointer-events: none !important;
+    z-index: 200 !important;
+  }
+
+  html body:not(.portrait-settings-open) > header .brand,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .brand,
+  html body:not(.portrait-settings-open) > header .header-actions #lockBtn,
+  html body:not(.portrait-settings-open) > header .header-actions #fullscreen,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .header-actions #lockBtn,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .header-actions #fullscreen {
+    display: none !important;
+  }
+
+  html body:not(.portrait-settings-open) > header .header-actions,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .header-actions {
+    position: static !important;
+    display: block !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Gear is pinned to the same top-left coordinate in every timer state. */
+  html body:not(.portrait-settings-open) > header .header-actions #togglePanelsBtn.gear-button,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .header-actions #togglePanelsBtn.gear-button {
+    display: grid !important;
+    place-items: center !important;
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: clamp(56px, 8vh, 72px) !important;
+    height: clamp(56px, 8vh, 72px) !important;
+    min-width: clamp(56px, 8vh, 72px) !important;
+    min-height: clamp(56px, 8vh, 72px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 2px solid #fff000 !important;
+    border-radius: 50% !important;
+    background: #111318 !important;
+    color: #fff000 !important;
+    font-size: clamp(28px, 4vh, 38px) !important;
+    line-height: 1 !important;
+    transform: none !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.28) !important;
+    pointer-events: auto !important;
+    z-index: 220 !important;
+  }
+
+  html body:not(.portrait-settings-open) #appMain,
+  html body.is-focus-mode:not(.portrait-settings-open) #appMain {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Both bands intentionally share the exact same CSS height token. */
+  html body:not(.portrait-settings-open) .timer-card,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(70px, .86fr) minmax(0, 2.08fr) minmax(78px, .92fr) !important;
+    grid-template-rows: clamp(88px, 12vh, 108px) minmax(0, 1fr) clamp(88px, 12vh, 108px) 4px !important;
+    gap: 0 7px !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 10px env(safe-area-inset-bottom, 0px) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Top dark band / phase label. */
+  html body:not(.portrait-settings-open) .timer-card > .status-row,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .status-row {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 4px) 82px 0 !important;
+    box-sizing: border-box !important;
+    border: 1px solid rgba(255,255,255,.10) !important;
+    border-radius: 18px !important;
+    background: #111318 !important;
+    overflow: hidden !important;
+    z-index: 2 !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .status-row .status,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .status-row .status {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #fff000 !important;
+    font-size: clamp(20px, 5.2vw, 30px) !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .status-row .total-rem-badge,
+  html body:not(.portrait-settings-open) .timer-card > .status-row .wake-badge,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .status-row .total-rem-badge,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .status-row .wake-badge,
+  html body:not(.portrait-settings-open) .timer-card > .step-title,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .step-title {
+    display: none !important;
+  }
+
+  /* The reset button is pinned to the top-right, matching the gear's size and height. */
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-reset,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-reset {
+    display: grid !important;
+    place-items: center !important;
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: clamp(56px, 8vh, 72px) !important;
+    height: clamp(56px, 8vh, 72px) !important;
+    min-width: clamp(56px, 8vh, 72px) !important;
+    min-height: clamp(56px, 8vh, 72px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 2px solid #454955 !important;
+    border-radius: 50% !important;
+    background: #111318 !important;
+    color: #fff000 !important;
+    transform: none !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.28) !important;
+    pointer-events: auto !important;
+    z-index: 220 !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-reset span,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-reset span {
+    display: none !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-display-wrap,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-display-wrap {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: transparent !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-display-wrap .clock,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-display-wrap .clock {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 1vw !important;
+    box-sizing: border-box !important;
+    font-size: min(35vw, 53vh) !important;
+    line-height: .86 !important;
+    letter-spacing: -.075em !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+
+  /* Flatten controls into the footer grid: play/pause left, reset top-right. */
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls {
+    display: contents !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    pointer-events: none !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play,
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    flex: 0 0 auto !important;
+    width: clamp(62px, 9vh, 82px) !important;
+    height: clamp(62px, 9vh, 82px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 2px solid rgba(255,255,255,.38) !important;
+    border-radius: 14px !important;
+    background: #111318 !important;
+    color: #fff000 !important;
+    font-weight: 900 !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.28) !important;
+    opacity: .96 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    z-index: 4 !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play svg,
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause svg,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play svg,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause svg {
+    display: block !important;
+    width: 62% !important;
+    height: 62% !important;
+    fill: currentColor !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play span,
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause span,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play span,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause span {
+    display: block !important;
+    margin-top: 2px !important;
+    font-size: clamp(10px, 2.8vw, 14px) !important;
+    line-height: 1 !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play[hidden],
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause[hidden],
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play[hidden],
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause[hidden] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Center bottom card: next phase keeps the phase color selected in settings. */
+  html body:not(.portrait-settings-open) .timer-card > .next-preview,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .next-preview {
+    display: flex !important;
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 8px 7px !important;
+    box-sizing: border-box !important;
+    border: 2px solid rgba(0,0,0,.7) !important;
+    border-radius: 14px !important;
+    background: var(--next-preview-bg, var(--phase-bg, #d7ff00)) !important;
+    color: var(--next-preview-text, #101114) !important;
+    font-size: clamp(12px, 3.3vw, 19px) !important;
+    font-weight: 950 !important;
+    line-height: 1.12 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  /* Right bottom card: remaining sets. */
+  html body:not(.portrait-settings-open) .timer-card > .round,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .round {
+    display: flex !important;
+    grid-column: 3 !important;
+    grid-row: 3 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 6px 4px !important;
+    box-sizing: border-box !important;
+    border: 2px solid #08090c !important;
+    border-radius: 14px !important;
+    background: #111318 !important;
+    color: #fff000 !important;
+    font-size: clamp(12px, 3.1vw, 18px) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .progress,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .progress {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+    width: 100% !important;
+    height: 4px !important;
+    min-height: 4px !important;
+    margin: 0 !important;
+    align-self: stretch !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 380px) {
+  html body:not(.portrait-settings-open) .timer-card,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card {
+    grid-template-columns: minmax(64px, .86fr) minmax(0, 2fr) minmax(72px, .92fr) !important;
+    column-gap: 4px !important;
+  }
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play,
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-play,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-pause {
+    width: clamp(56px, 8.5vh, 72px) !important;
+    height: clamp(56px, 8.5vh, 72px) !important;
+    border-radius: 12px !important;
+  }
+}
