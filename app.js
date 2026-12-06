@@ -1324,7 +1324,6 @@
     // 基本設定の時間欄は統合コントロールに置き換えるため、ここでは対象外。
     document.querySelectorAll(".step-min").forEach(el => addTimeWheel(el, 99));
     document.querySelectorAll(".step-sec").forEach(el => addTimeWheel(el, 59));
-    document.querySelectorAll("#prepSec").forEach(el => addTimeWheel(el, 60));
     document.querySelectorAll("#builderSetRest").forEach(el => addTimeWheel(el, 600));
   }
 
@@ -1444,9 +1443,10 @@
       { id: "rounds", max: 99, label: "ラウンド" },
       { id: "sets", max: 99, label: "セット" },
       { id: "builderSets", max: 99, label: "セット" },
-      { id: "gongWarningSeconds", max: 60, label: "秒前" }
+      { id: "gongWarningSeconds", min: 1, max: 60, label: "秒前" },
+      { id: "prepSec", min: 0, max: 60, label: "秒", zeroLabel: "なし" }
     ];
-    configs.forEach(({ id, max, label }) => {
+    configs.forEach(({ id, min = 1, max, label, zeroLabel }) => {
       const source = $(id);
       const field = source?.closest("label");
       if (!source || !field || field.querySelector(".count-dial-control")) return;
@@ -1478,16 +1478,16 @@
       dial.className = "combined-time-dial hidden";
       const select = document.createElement("select");
       select.setAttribute("aria-label", label + "数");
-      for (let n = 1; n <= max; n++) {
+      for (let n = min; n <= max; n++) {
         const option = document.createElement("option");
         option.value = String(n);
-        option.textContent = n + " " + label;
+        option.textContent = n === 0 && zeroLabel ? zeroLabel : n + " " + label;
         select.appendChild(option);
       }
       dial.appendChild(select);
       wrap.append(direct, switchBtn, dial);
       field.appendChild(wrap);
-      const clamp = value => Math.min(max, Math.max(1, Number.parseInt(value, 10) || 1));
+      const clamp = value => Math.min(max, Math.max(min, Number.parseInt(value, 10) || 0));
       const sync = () => {
         const value = clamp(source.value);
         if (document.activeElement !== direct) direct.value = String(value);
