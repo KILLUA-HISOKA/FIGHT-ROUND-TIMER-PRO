@@ -8,7 +8,7 @@
   "description": "R-18 Fight Round Timer",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
