@@ -3764,3 +3764,12 @@ html body:not(.portrait-settings-open) .timer-card > .status-row .status {
 html body.is-focus-mode .status-row .status {
   font-size: clamp(22px, 3.8vh, 36px) !important;
 }
+
+
+/* Ver.5.9.22 — enlarge the phase label at the top of the timer */
+html body:not(.portrait-settings-open) .timer-card > .status-row .status {
+  font-size: clamp(26px, 6.5vw, 40px) !important;
+}
+html body.is-focus-mode .status-row .status {
+  font-size: clamp(25px, 4.2vh, 40px) !important;
+}
