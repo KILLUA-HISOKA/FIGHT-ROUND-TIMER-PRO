@@ -3295,3 +3295,95 @@ body.portrait-settings-open #setupPanels .tab-panel.active {
     pointer-events: none !important;
   }
 }
+
+
+/* =========================================================
+   Ver.5.9.2: Portrait play/pause control position (all states).
+   Waiting, running and paused screens share the approved layout:
+   bottom-left transport button, bottom-center next phase,
+   bottom-right remaining-set count. Settings/landscape are untouched.
+   ========================================================= */
+@media (orientation: portrait) and (max-width: 700px) {
+  body:not(.portrait-settings-open) .timer-card {
+    display: grid !important;
+    grid-template-columns: minmax(60px, .34fr) minmax(0, 1fr) minmax(78px, .44fr) !important;
+    grid-template-rows: 9% minmax(0, 1fr) minmax(68px, 10%) 3px !important;
+    column-gap: 6px !important;
+    row-gap: 0 !important;
+  }
+  body:not(.portrait-settings-open) .status-row {
+    grid-column: 1 / -1 !important; grid-row: 1 !important;
+  }
+  body:not(.portrait-settings-open) .timer-display-wrap {
+    grid-column: 1 / -1 !important; grid-row: 2 !important; min-width: 0 !important;
+  }
+  body:not(.portrait-settings-open) .next-preview {
+    grid-column: 2 !important; grid-row: 3 !important;
+    width: 100% !important; max-width: none !important; min-width: 0 !important;
+    height: 100% !important; margin: 0 !important; padding: 6px 8px !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    text-align: center !important; white-space: normal !important; overflow-wrap: anywhere !important;
+    font-size: clamp(11px, 3.3vw, 19px) !important; line-height: 1.12 !important;
+    border-radius: 14px !important;
+  }
+  body:not(.portrait-settings-open) .round {
+    grid-column: 3 !important; grid-row: 3 !important;
+    width: 100% !important; max-width: none !important; min-width: 0 !important;
+    height: 100% !important; margin: 0 !important; padding: 5px 4px !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    text-align: center !important; white-space: normal !important; overflow-wrap: anywhere !important;
+    font-size: clamp(10px, 2.9vw, 16px) !important; line-height: 1.1 !important;
+    letter-spacing: 0 !important; border-radius: 14px !important;
+  }
+  body:not(.portrait-settings-open) .progress {
+    grid-column: 1 / -1 !important; grid-row: 4 !important; height: 3px !important; margin: 0 !important;
+  }
+
+  /* Remove the old centered wrapper; place controls independently on the viewport. */
+  body:not(.portrait-settings-open) .timer-overlay-controls {
+    position: static !important; left: auto !important; right: auto !important;
+    top: auto !important; bottom: auto !important; width: 0 !important; height: 0 !important;
+    margin: 0 !important; padding: 0 !important; transform: none !important;
+    pointer-events: none !important; overflow: visible !important;
+  }
+  /* Ready, running and paused: play OR pause always sits at the lower-left. */
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-play,
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-pause {
+    position: fixed !important; top: auto !important; right: auto !important;
+    left: 12px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(42px, 5vh, 54px)) !important;
+    width: 60px !important; height: 60px !important; min-width: 60px !important; min-height: 60px !important;
+    margin: 0 !important; padding: 9px !important; display: flex !important;
+    align-items: center !important; justify-content: center !important;
+    border: 2px solid rgba(255,255,255,.58) !important; border-radius: 50% !important;
+    background: rgba(17,19,24,.58) !important; color: #fff000 !important; opacity: .86 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25) !important;
+    backdrop-filter: blur(7px) !important; -webkit-backdrop-filter: blur(7px) !important;
+    transform: none !important; z-index: 140 !important; pointer-events: auto !important;
+  }
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-play svg,
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-pause svg {
+    width: 72% !important; height: 72% !important; fill: currentColor !important;
+  }
+  /* Reset stays upper-right; gear stays upper-left. */
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-reset {
+    position: fixed !important; top: calc(env(safe-area-inset-top, 0px) + 9px) !important;
+    right: 12px !important; bottom: auto !important; left: auto !important;
+    transform: none !important; z-index: 140 !important;
+  }
+  body:not(.portrait-settings-open) .timer-overlay-controls #start[hidden],
+  body:not(.portrait-settings-open) .timer-overlay-controls #pause[hidden] {
+    display: none !important; visibility: hidden !important; pointer-events: none !important;
+  }
+}
+@media (orientation: portrait) and (max-width: 380px) {
+  body:not(.portrait-settings-open) .timer-card {
+    grid-template-columns: minmax(56px, .34fr) minmax(0, 1fr) minmax(72px, .44fr) !important;
+    column-gap: 4px !important;
+  }
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-play,
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-pause {
+    left: 9px !important; width: 54px !important; height: 54px !important;
+    min-width: 54px !important; min-height: 54px !important;
+  }
+}
