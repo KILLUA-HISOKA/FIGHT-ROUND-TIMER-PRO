@@ -344,7 +344,13 @@
   function updateFocusLayout() {
     const isActiveSession = timerState.status === "running" || timerState.status === "paused";
     const hideSetup = isActiveSession && !forceShowSetupDuringRun;
-    document.body.classList.toggle("is-focus-mode", hideSetup);
+    const isPortraitTimerLayout = typeof window.matchMedia === "function"
+      && window.matchMedia("(orientation: portrait) and (max-width: 1100px)").matches;
+
+    // Portrait uses one shared layout for ready/running/paused.
+    // Only setup-panel visibility changes; legacy focus CSS is not activated.
+    document.body.classList.toggle("is-portrait-active", hideSetup && isPortraitTimerLayout);
+    document.body.classList.toggle("is-focus-mode", hideSetup && !isPortraitTimerLayout);
 
     const toggleBtn = $("togglePanelsBtn");
     if (toggleBtn) {
@@ -353,6 +359,16 @@
       toggleBtn.setAttribute("aria-expanded", document.body.classList.contains("portrait-settings-open") ? "true" : "false");
     }
   }
+
+  if (typeof window.matchMedia === "function") {
+    const portraitTimerQuery = window.matchMedia("(orientation: portrait) and (max-width: 1100px)");
+    if (typeof portraitTimerQuery.addEventListener === "function") {
+      portraitTimerQuery.addEventListener("change", updateFocusLayout);
+    } else if (typeof portraitTimerQuery.addListener === "function") {
+      portraitTimerQuery.addListener(updateFocusLayout);
+    }
+  }
+  window.addEventListener("orientationchange", updateFocusLayout, { passive: true });
 
   // =========================================================
   // ワークアウト構成 & ビルダー管理
