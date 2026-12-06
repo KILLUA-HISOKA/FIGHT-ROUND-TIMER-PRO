@@ -1,22 +1,1144 @@
-const $=id=>document.getElementById(id);
-let roundDuration=180,restDuration=60,totalRounds=3,roundNo=1,phase="round",remaining=180,elapsed=0,running=false,lastTick=0,raf=null;
-const fields=["roundMin","roundSec","restMin","restSec","rounds","mode","gong","voice"];
-function readSettings(){return {roundMin:+$("roundMin").value||0,roundSec:+$("roundSec").value||0,restMin:+$("restMin").value||0,restSec:+$("restSec").value||0,rounds:Math.max(1,+$("rounds").value||1),mode:$("mode").value,gong:$("gong").value,voice:$("voice").value};}
-function apply(){const s=readSettings();roundDuration=s.roundMin*60+s.roundSec;restDuration=s.restMin*60+s.restSec;totalRounds=s.rounds;roundNo=1;phase="round";remaining=roundDuration;elapsed=0;running=false;cancelAnimationFrame(raf);$("start").disabled=false;$("pause").disabled=true;render();$("settingsMsg").textContent="設定を反映しました";}
-function fmt(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0")}
-function render(){const duration=phase==="round"?roundDuration:restDuration;const shown=$("mode").value==="up"?elapsed:remaining;$("clock").textContent=fmt(shown);$("status").textContent=phase==="round"?"ROUND":"REST";$("roundLabel").textContent=`ROUND ${roundNo} / ${totalRounds}`;$("progress").style.width=(duration?Math.max(0,Math.min(100,remaining/duration*100)):0)+"%";}
-function speak(n){if($("voice").value!=="on"||!("speechSynthesis"in window))return;const u=new SpeechSynthesisUtterance(n===0?"終了":String(n));u.lang="ja-JP";u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function sound(){const ctx=new (window.AudioContext||window.webkitAudioContext)();const now=ctx.currentTime;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);if($("gong").value==="classic"){osc.type="sine";osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(95,now+2.1);gain.gain.setValueAtTime(.5,now);gain.gain.exponentialRampToValueAtTime(.001,now+2.2);osc.start();osc.stop(now+2.2)}else{osc.type="square";osc.frequency.setValueAtTime(880,now);gain.gain.setValueAtTime(.25,now);gain.gain.setValueAtTime(.001,now+.45);osc.start();osc.stop(now+.46)}}
-function beginPhase(next){phase=next;remaining=next==="round"?roundDuration:restDuration;elapsed=0;sound();render()}
-function finish(){running=false;$("start").disabled=false;$("pause").disabled=true;$("status").textContent="FINISH";$("clock").textContent="00:00";sound();speak(0)}
-function tick(ts){if(!running)return;if(!lastTick)lastTick=ts;const dt=(ts-lastTick)/1000;if(dt>=1){const step=Math.floor(dt);lastTick+=step*1000;elapsed+=step;remaining=Math.max(0,remaining-step);if([10,5,4,3,2,1].includes(Math.ceil(remaining)))speak(Math.ceil(remaining));if(remaining<=0){if(phase==="round"&&roundNo<totalRounds){beginPhase("rest")}else if(phase==="rest"){roundNo++;beginPhase("round")}else{finish();return}}render()}raf=requestAnimationFrame(tick)}
-$("start").onclick=()=>{if(running)return;if(remaining<=0)apply();running=true;lastTick=0;$("start").disabled=true;$("pause").disabled=false;sound();raf=requestAnimationFrame(tick)};
-$("pause").onclick=()=>{running=false;cancelAnimationFrame(raf);$("start").disabled=false;$("pause").disabled=true;$("status").textContent="PAUSED"};
-$("reset").onclick=apply;$("apply").onclick=apply;$("fullscreen").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
-const key="fightRoundTimerPresets";
-function presets(){const data=JSON.parse(localStorage.getItem(key)||"{}");$("presetSelect").innerHTML='<option value="">保存済みプリセット</option>'+Object.keys(data).map(k=>`<option>${k.replace(/[&<>"]/g,"")}</option>`).join("");}
-$("savePreset").onclick=()=>{const name=$("presetName").value.trim();if(!name){alert("プリセット名を入力してください");return}const data=JSON.parse(localStorage.getItem(key)||"{}");data[name]=readSettings();localStorage.setItem(key,JSON.stringify(data));presets();$("presetSelect").value=name};
-$("loadPreset").onclick=()=>{const name=$("presetSelect").value,data=JSON.parse(localStorage.getItem(key)||"{}");if(!data[name])return;fields.forEach(k=>$(k).value=data[name][k]);apply()};
-$("deletePreset").onclick=()=>{const name=$("presetSelect").value,data=JSON.parse(localStorage.getItem(key)||"{}");if(!data[name])return;delete data[name];localStorage.setItem(key,JSON.stringify(data));presets()};
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-apply();presets();
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const STORAGE_KEYS = {
+    PRESETS: "fightRoundTimerPresets",
+    ACTIVE_STATE: "fightRoundTimerActiveV31",
+    HISTORY: "fightRoundTimerHistoryV31"
+  };
+
+  function safe(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeJsonParse(raw, fallback) {
+    if (!raw || typeof raw !== "string") return fallback;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed !== null && typeof parsed === "object" ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function clampInt(val, min, max, fallback) {
+    const n = Number.parseInt(val, 10);
+    if (Number.isNaN(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function formatTime(secFloat) {
+    const totalSec = Math.max(0, Math.ceil(secFloat));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  let audioCtx = null;
+  let lastSpokenKey = "";
+
+  function ensureAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playGong(type = "gong") {
+    const mode = $("gong")?.value || "classic";
+    if (mode === "off") return;
+
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (mode === "classic") {
+        if (type === "warning") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(740, now);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "finish") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(92, now + 2.4);
+          gain.gain.setValueAtTime(0.55, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+          osc.start(now);
+          osc.stop(now + 2.55);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 2.1);
+          gain.gain.setValueAtTime(0.5, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+          osc.start(now);
+          osc.stop(now + 2.25);
+        }
+      } else {
+        const freq = type === "warning" ? 1046 : type === "finish" ? 1318 : 880;
+        const dur = type === "warning" ? 0.18 : type === "finish" ? 0.8 : 0.45;
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function speakText(text, uniqueKey) {
+    if (($("voice")?.value || "on") !== "on") return;
+    if (!("speechSynthesis" in window)) return;
+    if (uniqueKey && uniqueKey === lastSpokenKey) return;
+    lastSpokenKey = uniqueKey || "";
+
+    try {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ja-JP";
+      utter.rate = 1.12;
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // ignore
+    }
+  }
+
+  let wakeLockSentinel = null;
+
+  function updateWakeBadge(isActive, supported = true) {
+    const badge = $("wakeBadge");
+    if (!badge) return;
+    if (!supported) {
+      badge.textContent = "スリープ抑制: 非対応端末";
+      badge.classList.remove("active");
+      return;
+    }
+    if (isActive) {
+      badge.textContent = "スリープ抑制: ON";
+      badge.classList.add("active");
+    } else {
+      badge.textContent = "スリープ抑制: 待機";
+      badge.classList.remove("active");
+    }
+  }
+
+  async function requestWakeLock() {
+    if (!("wakeLock" in navigator)) {
+      updateWakeBadge(false, false);
+      return;
+    }
+    try {
+      if (wakeLockSentinel) return;
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      updateWakeBadge(true, true);
+      wakeLockSentinel.addEventListener("release", () => {
+        wakeLockSentinel = null;
+        updateWakeBadge(false, true);
+      });
+    } catch {
+      updateWakeBadge(false, true);
+    }
+  }
+
+  async function releaseWakeLock() {
+    if (!wakeLockSentinel) return;
+    try {
+      await wakeLockSentinel.release();
+    } catch {
+      // ignore
+    } finally {
+      wakeLockSentinel = null;
+      updateWakeBadge(false, "wakeLock" in navigator);
+    }
+  }
+
+  let workoutPlan = {
+    source: "quick",
+    title: "基本トレーニング",
+    sequence: []
+  };
+
+  function readQuickSettings() {
+    const roundMin = clampInt($("roundMin").value, 0, 99, 3);
+    const roundSec = clampInt($("roundSec").value, 0, 59, 0);
+    const restMin = clampInt($("restMin").value, 0, 99, 1);
+    const restSec = clampInt($("restSec").value, 0, 59, 0);
+    const rounds = clampInt($("rounds").value, 1, 99, 3);
+    const sets = clampInt($("sets").value, 1, 50, 1);
+    const setRestSec = clampInt($("setRestSec").value, 0, 600, 60);
+    const autoRest = $("autoRest").value === "off" ? "off" : "on";
+    const prepSec = clampInt($("prepSec").value, 0, 60, 0);
+
+    $("roundMin").value = roundMin;
+    $("roundSec").value = roundSec;
+    $("restMin").value = restMin;
+    $("restSec").value = restSec;
+    $("rounds").value = rounds;
+    $("sets").value = sets;
+    $("setRestSec").value = setRestSec;
+
+    return {
+      roundMin,
+      roundSec,
+      restMin,
+      restSec,
+      rounds,
+      sets,
+      setRestSec,
+      autoRest,
+      prepSec,
+      mode: $("mode").value === "up" ? "up" : "down",
+      gong: ["classic", "electronic", "off"].includes($("gong").value) ? $("gong").value : "classic",
+      voice: $("voice").value === "off" ? "off" : "on"
+    };
+  }
+
+  function buildSequenceFromQuick(settings) {
+    const roundDur = Math.max(1, settings.roundMin * 60 + settings.roundSec);
+    const restDur = settings.restMin * 60 + settings.restSec;
+    const seq = [];
+
+    if (settings.prepSec > 0) {
+      seq.push({
+        type: "prep",
+        title: "準備カウント",
+        durationSec: settings.prepSec,
+        roundIndex: 1,
+        totalRoundsInSet: settings.rounds,
+        setIndex: 1,
+        totalSets: settings.sets
+      });
+    }
+
+    for (let s = 1; s <= settings.sets; s++) {
+      for (let r = 1; r <= settings.rounds; r++) {
+        seq.push({
+          type: "round",
+          title: `ラウンド ${r}`,
+          durationSec: roundDur,
+          roundIndex: r,
+          totalRoundsInSet: settings.rounds,
+          setIndex: s,
+          totalSets: settings.sets
+        });
+
+        const isLastRoundOfSet = r === settings.rounds;
+        const isLastSet = s === settings.sets;
+
+        if (!isLastRoundOfSet && settings.autoRest === "on" && restDur > 0) {
+          seq.push({
+            type: "rest",
+            title: "インターバル休憩",
+            durationSec: restDur,
+            roundIndex: r,
+            totalRoundsInSet: settings.rounds,
+            setIndex: s,
+            totalSets: settings.sets
+          });
+        } else if (isLastRoundOfSet && !isLastSet && settings.setRestSec > 0) {
+          seq.push({
+            type: "rest",
+            title: `セット間休憩 (SET ${s} 完了)`,
+            durationSec: settings.setRestSec,
+            roundIndex: r,
+            totalRoundsInSet: settings.rounds,
+            setIndex: s,
+            totalSets: settings.sets
+          });
+        }
+      }
+    }
+
+    return {
+      source: "quick",
+      title: `${formatTime(roundDur)} × ${settings.rounds}R${settings.sets > 1 ? ` (${settings.sets}SET)` : ""}`,
+      sequence: seq
+    };
+  }
+
+  function readWorkoutFromBuilder() {
+    const title = ($("workoutTitle")?.value || "").trim() || "カスタムメニュー";
+    const sets = clampInt($("builderSets")?.value, 1, 50, 1);
+    const setRestSec = clampInt($("builderSetRest")?.value, 0, 600, 60);
+    const prepSec = clampInt($("prepSec")?.value, 0, 60, 0);
+
+    const rows = Array.from(document.querySelectorAll("#builderList .step-item"));
+    const rawSteps = rows.map((row, idx) => {
+      const typeEl = row.querySelector(".step-type");
+      const nameEl = row.querySelector(".step-name");
+      const minEl = row.querySelector(".step-min");
+      const secEl = row.querySelector(".step-sec");
+
+      const type = typeEl && typeEl.value === "rest" ? "rest" : "round";
+      const min = clampInt(minEl ? minEl.value : 0, 0, 99, type === "round" ? 3 : 1);
+      const sec = clampInt(secEl ? secEl.value : 0, 0, 59, 0);
+      const durationSec = Math.max(1, min * 60 + sec);
+      const defaultName = type === "round" ? `ステップ ${idx + 1}` : "休憩";
+      const name = (nameEl ? nameEl.value : "").trim() || defaultName;
+
+      return { type, name, min, sec, durationSec };
+    });
+
+    if (rawSteps.length === 0) {
+      rawSteps.push({ type: "round", name: "ラウンド 1", min: 3, sec: 0, durationSec: 180 });
+    }
+
+    const totalRoundSteps = Math.max(1, rawSteps.filter((st) => st.type === "round").length);
+    const sequence = [];
+
+    if (prepSec > 0) {
+      sequence.push({
+        type: "prep",
+        title: "準備カウント",
+        durationSec: prepSec,
+        roundIndex: 1,
+        totalRoundsInSet: totalRoundSteps,
+        setIndex: 1,
+        totalSets: sets
+      });
+    }
+
+    for (let s = 1; s <= sets; s++) {
+      let roundCounter = 0;
+      rawSteps.forEach((st) => {
+        if (st.type === "round") {
+          roundCounter++;
+        }
+        sequence.push({
+          type: st.type,
+          title: st.name,
+          durationSec: st.durationSec,
+          roundIndex: Math.max(1, roundCounter),
+          totalRoundsInSet: totalRoundSteps,
+          setIndex: s,
+          totalSets: sets
+        });
+      });
+
+      if (s < sets && setRestSec > 0) {
+        sequence.push({
+          type: "rest",
+          title: `セット間休憩 (SET ${s} 完了)`,
+          durationSec: setRestSec,
+          roundIndex: totalRoundSteps,
+          totalRoundsInSet: totalRoundSteps,
+          setIndex: s,
+          totalSets: sets
+        });
+      }
+    }
+
+    return {
+      source: "builder",
+      title,
+      sets,
+      setRestSec,
+      steps: rawSteps,
+      sequence
+    };
+  }
+
+  function createBuilderStepElement(step = { type: "round", name: "シャドーボクシング", min: 3, sec: 0 }) {
+    const item = document.createElement("div");
+    item.className = "step-item";
+    item.dataset.type = step.type === "rest" ? "rest" : "round";
+
+    const safeName = safe(step.name);
+    const minVal = clampInt(step.min, 0, 99, 3);
+    const secVal = clampInt(step.sec, 0, 59, 0);
+
+    item.innerHTML = `
+      <div class="step-fields">
+        <select class="step-type" aria-label="種別">
+          <option value="round" ${step.type === "round" ? "selected" : ""}>ROUND</option>
+          <option value="rest" ${step.type === "rest" ? "selected" : ""}>REST</option>
+        </select>
+        <input type="text" class="step-name" maxlength="40" value="${safeName}" placeholder="種目名">
+        <div class="step-time-wrap">
+          <input type="number" class="step-min" min="0" max="99" value="${minVal}" aria-label="分"><span>分</span>
+        </div>
+        <div class="step-time-wrap">
+          <input type="number" class="step-sec" min="0" max="59" value="${secVal}" aria-label="秒"><span>秒</span>
+        </div>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="step-up" title="上へ移動">↑</button>
+        <button type="button" class="step-down" title="下へ移動">↓</button>
+        <button type="button" class="step-dup" title="複製">複製</button>
+        <button type="button" class="step-del danger" title="削除">削除</button>
+      </div>
+    `;
+    return item;
+  }
+
+  function renderBuilderSteps(steps) {
+    const list = $("builderList");
+    if (!list) return;
+    list.innerHTML = "";
+    steps.forEach((st) => {
+      list.appendChild(createBuilderStepElement(st));
+    });
+  }
+
+  function initDefaultBuilder() {
+    renderBuilderSteps([
+      { type: "round", name: "シャドーボクシング", min: 3, sec: 0 },
+      { type: "rest", name: "インターバル休憩", min: 1, sec: 0 },
+      { type: "round", name: "ミット打ち", min: 3, sec: 0 },
+      { type: "rest", name: "インターバル休憩", min: 1, sec: 0 },
+      { type: "round", name: "サンドバッグ連打", min: 3, sec: 0 }
+    ]);
+  }
+
+  let pendingUpdateReload = false;
+
+  const timerState = {
+    status: "ready",
+    stepIndex: 0,
+    stepDurationMs: 180000,
+    stepEndEpochMs: 0,
+    pausedRemainingMs: 180000,
+    totalElapsedRoundMs: 0,
+    rafId: null
+  };
+
+  function flushPendingUpdateIfSafe() {
+    if (pendingUpdateReload && timerState.status !== "running") {
+      window.location.reload();
+    }
+  }
+
+  function getCurrentStep() {
+    return workoutPlan.sequence[timerState.stepIndex] || {
+      type: "round",
+      title: "ラウンド 1",
+      durationSec: 180,
+      roundIndex: 1,
+      totalRoundsInSet: 1,
+      setIndex: 1,
+      totalSets: 1
+    };
+  }
+
+  function getNextStep() {
+    return workoutPlan.sequence[timerState.stepIndex + 1] || null;
+  }
+
+  function getRemainingMs(nowEpoch = Date.now()) {
+    if (timerState.status === "running") {
+      return Math.max(0, timerState.stepEndEpochMs - nowEpoch);
+    }
+    if (timerState.status === "finished") {
+      return 0;
+    }
+    return Math.max(0, timerState.pausedRemainingMs);
+  }
+
+  function renderTimerUI(nowEpoch = Date.now()) {
+    const step = getCurrentStep();
+    const next = getNextStep();
+    const remMs = getRemainingMs(nowEpoch);
+    const durMs = Math.max(1000, timerState.stepDurationMs);
+    const elapsedMs = Math.max(0, durMs - remMs);
+
+    const displayMode = $("mode")?.value || "down";
+    const shownSec = displayMode === "up" ? Math.floor(elapsedMs / 1000) : remMs / 1000;
+
+    $("clock").textContent = formatTime(shownSec);
+    $("stepTitle").textContent = step.title;
+    $("roundLabel").textContent = `ROUND ${step.roundIndex} / ${step.totalRoundsInSet} · SET ${step.setIndex} / ${step.totalSets}`;
+    $("nextPreview").textContent = next
+      ? `次: ${next.title} (${formatTime(next.durationSec)})`
+      : "次: トレーニング終了";
+
+    const statusEl = $("status");
+    const progressEl = $("progress");
+    progressEl.classList.remove("is-rest", "is-prep");
+
+    if (timerState.status === "finished") {
+      statusEl.textContent = "FINISH";
+      statusEl.dataset.phase = "finish";
+      progressEl.style.width = "0%";
+    } else if (timerState.status === "paused") {
+      statusEl.textContent = "PAUSED";
+      statusEl.dataset.phase = "paused";
+    } else if (timerState.status === "ready") {
+      statusEl.textContent = "READY";
+      statusEl.dataset.phase = "ready";
+    } else {
+      const phaseLabel = step.type === "rest" ? "REST" : step.type === "prep" ? "READY" : "ROUND";
+      statusEl.textContent = phaseLabel;
+      statusEl.dataset.phase = step.type;
+    }
+
+    if (step.type === "rest") progressEl.classList.add("is-rest");
+    if (step.type === "prep") progressEl.classList.add("is-prep");
+
+    if (timerState.status !== "finished") {
+      const ratio = displayMode === "up"
+        ? (elapsedMs / durMs) * 100
+        : (remMs / durMs) * 100;
+      const clamped = Math.max(0, Math.min(100, ratio));
+      progressEl.style.width = `${clamped.toFixed(2)}%`;
+      document.querySelector(".progress")?.setAttribute("aria-valuenow", String(Math.round(clamped)));
+    }
+
+    $("start").disabled = timerState.status === "running";
+    $("pause").disabled = timerState.status !== "running";
+  }
+
+  function loadStepAt(index, startEpochMs = null) {
+    timerState.stepIndex = index;
+    const step = getCurrentStep();
+    timerState.stepDurationMs = step.durationSec * 1000;
+    timerState.pausedRemainingMs = timerState.stepDurationMs;
+    lastSpokenKey = "";
+
+    if (startEpochMs !== null) {
+      timerState.stepEndEpochMs = startEpochMs + timerState.stepDurationMs;
+    }
+  }
+
+  function completeWorkout(nowEpoch = Date.now()) {
+    timerState.status = "finished";
+    timerState.pausedRemainingMs = 0;
+    stopTickLoop();
+    releaseWakeLock();
+
+    playGong("finish");
+    speakText("トレーニング終了", "workout-finish");
+    saveHistoryRecord(nowEpoch);
+    renderTimerUI(nowEpoch);
+    flushPendingUpdateIfSafe();
+  }
+
+  function advanceStepsIfElapsed(nowEpoch = Date.now(), isBackgroundCatchup = false) {
+    while (timerState.status === "running" && nowEpoch >= timerState.stepEndEpochMs) {
+      const finishedStep = getCurrentStep();
+      if (finishedStep.type === "round") {
+        timerState.totalElapsedRoundMs += timerState.stepDurationMs;
+      }
+
+      const overflowMs = nowEpoch - timerState.stepEndEpochMs;
+      const nextIdx = timerState.stepIndex + 1;
+
+      if (nextIdx >= workoutPlan.sequence.length) {
+        completeWorkout(nowEpoch);
+        return;
+      }
+
+      const nextStepStartEpoch = nowEpoch - overflowMs;
+      loadStepAt(nextIdx, nextStepStartEpoch);
+
+      if (nowEpoch < timerState.stepEndEpochMs) {
+        const nextStep = getCurrentStep();
+        playGong("gong");
+        if (!isBackgroundCatchup) {
+          if (nextStep.type === "rest") {
+            speakText("休憩", `step-start-${nextIdx}`);
+          } else if (nextStep.type === "round") {
+            speakText(`ラウンド ${nextStep.roundIndex}`, `step-start-${nextIdx}`);
+          }
+        }
+      }
+    }
+  }
+
+  function handleCountdownCues(nowEpoch = Date.now()) {
+    if (timerState.status !== "running") return;
+    const remMs = timerState.stepEndEpochMs - nowEpoch;
+    if (remMs <= 0) return;
+
+    const remSecCeil = Math.ceil(remMs / 1000);
+    const stepKeyPrefix = `s${timerState.stepIndex}`;
+
+    if (remSecCeil === 10 && timerState.stepDurationMs > 12000) {
+      const key = `${stepKeyPrefix}-10`;
+      if (lastSpokenKey !== key) {
+        playGong("warning");
+        speakText("残り10秒", key);
+      }
+    } else if (remSecCeil >= 1 && remSecCeil <= 5) {
+      const key = `${stepKeyPrefix}-${remSecCeil}`;
+      speakText(String(remSecCeil), key);
+    }
+  }
+
+  function tickLoop() {
+    if (timerState.status !== "running") return;
+    const nowEpoch = Date.now();
+    advanceStepsIfElapsed(nowEpoch, false);
+    if (timerState.status === "running") {
+      handleCountdownCues(nowEpoch);
+      renderTimerUI(nowEpoch);
+      timerState.rafId = requestAnimationFrame(tickLoop);
+    }
+  }
+
+  function stopTickLoop() {
+    if (timerState.rafId !== null) {
+      cancelAnimationFrame(timerState.rafId);
+      timerState.rafId = null;
+    }
+  }
+
+  function startTimer() {
+    if (timerState.status === "running") return;
+    ensureAudioContext();
+    requestWakeLock();
+
+    const nowEpoch = Date.now();
+
+    if (timerState.status === "finished" || timerState.pausedRemainingMs <= 0) {
+      timerState.totalElapsedRoundMs = 0;
+      loadStepAt(0, nowEpoch);
+      playGong("gong");
+      const firstStep = getCurrentStep();
+      speakText(firstStep.type === "prep" ? "準備してください" : "スタート", "start-0");
+    } else if (timerState.status === "ready") {
+      timerState.totalElapsedRoundMs = 0;
+      timerState.stepEndEpochMs = nowEpoch + timerState.pausedRemainingMs;
+      playGong("gong");
+      const firstStep = getCurrentStep();
+      speakText(firstStep.type === "prep" ? "準備してください" : "スタート", "start-0");
+    } else if (timerState.status === "paused") {
+      timerState.stepEndEpochMs = nowEpoch + timerState.pausedRemainingMs;
+    }
+
+    timerState.status = "running";
+    renderTimerUI(nowEpoch);
+    stopTickLoop();
+    timerState.rafId = requestAnimationFrame(tickLoop);
+  }
+
+  function pauseTimer() {
+    if (timerState.status !== "running") return;
+    const nowEpoch = Date.now();
+    timerState.pausedRemainingMs = Math.max(0, timerState.stepEndEpochMs - nowEpoch);
+    timerState.status = "paused";
+    stopTickLoop();
+    releaseWakeLock();
+    renderTimerUI(nowEpoch);
+    flushPendingUpdateIfSafe();
+  }
+
+  function resetTimer(keepPlan = true) {
+    stopTickLoop();
+    releaseWakeLock();
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
+
+    if (!keepPlan) {
+      const q = readQuickSettings();
+      workoutPlan = buildSequenceFromQuick(q);
+    }
+
+    timerState.status = "ready";
+    timerState.totalElapsedRoundMs = 0;
+    loadStepAt(0, null);
+    renderTimerUI();
+    flushPendingUpdateIfSafe();
+  }
+
+  function extendTenSeconds() {
+    if (timerState.status === "finished") return;
+    const addMs = 10000;
+    timerState.stepDurationMs += addMs;
+
+    if (timerState.status === "running") {
+      timerState.stepEndEpochMs += addMs;
+    } else {
+      timerState.pausedRemainingMs += addMs;
+    }
+    lastSpokenKey = "";
+    renderTimerUI();
+  }
+
+  function skipCurrentStep() {
+    if (timerState.status === "finished") return;
+    const nowEpoch = Date.now();
+    const current = getCurrentStep();
+
+    if (current.type === "round") {
+      const spent = Math.max(0, timerState.stepDurationMs - getRemainingMs(nowEpoch));
+      timerState.totalElapsedRoundMs += spent;
+    }
+
+    const nextIdx = timerState.stepIndex + 1;
+    if (nextIdx >= workoutPlan.sequence.length) {
+      completeWorkout(nowEpoch);
+      return;
+    }
+
+    if (timerState.status === "running") {
+      loadStepAt(nextIdx, nowEpoch);
+      playGong("gong");
+    } else {
+      loadStepAt(nextIdx, null);
+    }
+    renderTimerUI(nowEpoch);
+  }
+
+  function handleVisibilityRestore() {
+    if (document.visibilityState === "visible") {
+      if (timerState.status === "running") {
+        requestWakeLock();
+        const nowEpoch = Date.now();
+        advanceStepsIfElapsed(nowEpoch, true);
+        if (timerState.status === "running") {
+          renderTimerUI(nowEpoch);
+        }
+      } else {
+        flushPendingUpdateIfSafe();
+      }
+    }
+  }
+
+  function getAllPresets() {
+    return safeJsonParse(localStorage.getItem(STORAGE_KEYS.PRESETS), {});
+  }
+
+  function renderPresetOptions(selectedName = "") {
+    const select = $("presetSelect");
+    if (!select) return;
+    const data = getAllPresets();
+    const keys = Object.keys(data);
+
+    select.innerHTML = `<option value="">保存済みプリセットを選択 (${keys.length}件)</option>` +
+      keys.map((k) => `<option value="${safe(k)}" ${k === selectedName ? "selected" : ""}>${safe(k)}</option>`).join("");
+  }
+
+  function saveCurrentPreset() {
+    const name = ($("presetName")?.value || "").trim();
+    const msg = $("presetMsg");
+    if (!name) {
+      if (msg) msg.textContent = "プリセット名を入力してください。";
+      return;
+    }
+
+    const data = getAllPresets();
+    const quick = readQuickSettings();
+    const builder = readWorkoutFromBuilder();
+
+    data[name] = {
+      version: "3.1",
+      activeSource: workoutPlan.source,
+      ...quick,
+      builder: {
+        title: builder.title,
+        sets: builder.sets,
+        setRestSec: builder.setRestSec,
+        steps: builder.steps
+      }
+    };
+
+    try {
+      localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(data));
+      renderPresetOptions(name);
+      if (msg) msg.textContent = `「${name}」を保存しました。`;
+    } catch {
+      if (msg) msg.textContent = "保存に失敗しました（ストレージ容量を確認してください）。";
+    }
+  }
+
+  function loadSelectedPreset() {
+    const name = $("presetSelect")?.value || "";
+    const msg = $("presetMsg");
+    if (!name) {
+      if (msg) msg.textContent = "読み込むプリセットを選択してください。";
+      return;
+    }
+
+    const data = getAllPresets();
+    const item = data[name];
+    if (!item || typeof item !== "object") {
+      if (msg) msg.textContent = "プリセットデータが見つかりません。";
+      return;
+    }
+
+    $("roundMin").value = clampInt(item.roundMin, 0, 99, 3);
+    $("roundSec").value = clampInt(item.roundSec, 0, 59, 0);
+    $("restMin").value = clampInt(item.restMin, 0, 99, 1);
+    $("restSec").value = clampInt(item.restSec, 0, 59, 0);
+    $("rounds").value = clampInt(item.rounds, 1, 99, 3);
+    $("sets").value = clampInt(item.sets, 1, 50, 1);
+    $("setRestSec").value = clampInt(item.setRestSec, 0, 600, 60);
+    $("autoRest").value = item.autoRest === "off" ? "off" : "on";
+    $("mode").value = item.mode === "up" ? "up" : "down";
+    $("gong").value = ["classic", "electronic", "off"].includes(item.gong) ? item.gong : "classic";
+    $("voice").value = item.voice === "off" ? "off" : "on";
+    $("prepSec").value = clampInt(item.prepSec, 0, 60, 0);
+
+    if (item.builder && Array.isArray(item.builder.steps) && item.builder.steps.length > 0) {
+      $("workoutTitle").value = String(item.builder.title || name);
+      $("builderSets").value = clampInt(item.builder.sets, 1, 50, 1);
+      $("builderSetRest").value = clampInt(item.builder.setRestSec, 0, 600, 60);
+      renderBuilderSteps(item.builder.steps);
+    }
+
+    if (item.activeSource === "builder" && item.builder) {
+      workoutPlan = readWorkoutFromBuilder();
+      resetTimer(true);
+    } else {
+      resetTimer(false);
+    }
+
+    saveActiveSettings();
+    if (msg) msg.textContent = `「${name}」を読み込みました。`;
+  }
+
+  function deleteSelectedPreset() {
+    const name = $("presetSelect")?.value || "";
+    const msg = $("presetMsg");
+    if (!name) return;
+
+    const data = getAllPresets();
+    if (!Object.prototype.hasOwnProperty.call(data, name)) return;
+
+    delete data[name];
+    try {
+      localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(data));
+      renderPresetOptions("");
+      if (msg) msg.textContent = `「${name}」を削除しました。`;
+    } catch {
+      if (msg) msg.textContent = "削除に失敗しました。";
+    }
+  }
+
+  function saveActiveSettings() {
+    try {
+      const payload = {
+        quick: readQuickSettings(),
+        builder: readWorkoutFromBuilder(),
+        activeSource: workoutPlan.source
+      };
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_STATE, JSON.stringify(payload));
+    } catch {
+      // ignore
+    }
+  }
+
+  function restoreActiveSettings() {
+    const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.ACTIVE_STATE), null);
+    if (!saved || !saved.quick) {
+      initDefaultBuilder();
+      resetTimer(false);
+      return;
+    }
+
+    const q = saved.quick;
+    $("roundMin").value = clampInt(q.roundMin, 0, 99, 3);
+    $("roundSec").value = clampInt(q.roundSec, 0, 59, 0);
+    $("restMin").value = clampInt(q.restMin, 0, 99, 1);
+    $("restSec").value = clampInt(q.restSec, 0, 59, 0);
+    $("rounds").value = clampInt(q.rounds, 1, 99, 3);
+    $("sets").value = clampInt(q.sets, 1, 50, 1);
+    $("setRestSec").value = clampInt(q.setRestSec, 0, 600, 60);
+    $("autoRest").value = q.autoRest === "off" ? "off" : "on";
+    $("mode").value = q.mode === "up" ? "up" : "down";
+    $("gong").value = ["classic", "electronic", "off"].includes(q.gong) ? q.gong : "classic";
+    $("voice").value = q.voice === "off" ? "off" : "on";
+    $("prepSec").value = clampInt(q.prepSec, 0, 60, 0);
+
+    if (saved.builder && Array.isArray(saved.builder.steps) && saved.builder.steps.length > 0) {
+      $("workoutTitle").value = String(saved.builder.title || "カスタムメニュー");
+      $("builderSets").value = clampInt(saved.builder.sets, 1, 50, 1);
+      $("builderSetRest").value = clampInt(saved.builder.setRestSec, 0, 600, 60);
+      renderBuilderSteps(saved.builder.steps);
+    } else {
+      initDefaultBuilder();
+    }
+
+    if (saved.activeSource === "builder") {
+      workoutPlan = readWorkoutFromBuilder();
+      resetTimer(true);
+    } else {
+      resetTimer(false);
+    }
+  }
+
+  function getHistoryList() {
+    const raw = safeJsonParse(localStorage.getItem(STORAGE_KEYS.HISTORY), []);
+    return Array.isArray(raw) ? raw : [];
+  }
+
+  function saveHistoryRecord(finishedEpoch = Date.now()) {
+    const roundSec = Math.max(1, Math.round(timerState.totalElapsedRoundMs / 1000));
+    const list = getHistoryList();
+    list.unshift({
+      id: `${finishedEpoch}-${Math.random().toString(36).slice(2, 7)}`,
+      dateIso: new Date(finishedEpoch).toISOString(),
+      title: workoutPlan.title,
+      roundSec
+    });
+
+    const trimmed = list.slice(0, 100);
+    try {
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(trimmed));
+    } catch {
+      // ignore
+    }
+    renderHistoryUI();
+  }
+
+  function renderHistoryUI() {
+    const listEl = $("historyList");
+    const summaryEl = $("historySummary");
+    if (!listEl || !summaryEl) return;
+
+    const items = getHistoryList();
+    const totalSec = items.reduce((acc, it) => acc + (Number(it.roundSec) || 0), 0);
+    summaryEl.textContent = `累計練習: ${items.length}回 · 実ラウンド合計: ${formatTime(totalSec)}`;
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<li class="empty-msg">まだ練習履歴はありません。トレーニングを完了すると自動で記録されます。</li>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map((it) => {
+      const d = new Date(it.dateIso);
+      const dateStr = Number.isNaN(d.getTime())
+        ? "日時不明"
+        : `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      return `
+        <li class="history-item">
+          <div class="history-meta">
+            <strong>${safe(it.title)}</strong>
+            <small>${safe(dateStr)} · 実ラウンド時間: ${formatTime(Number(it.roundSec) || 0)}</small>
+          </div>
+          <button type="button" class="del-history-item danger sm-btn" data-id="${safe(it.id)}">削除</button>
+        </li>
+      `;
+    }).join("");
+  }
+
+  let isLocked = false;
+
+  function setLockState(locked) {
+    isLocked = Boolean(locked);
+    document.body.classList.toggle("is-locked", isLocked);
+    const lockBtn = $("lockBtn");
+    const banner = $("lockBanner");
+    if (lockBtn) {
+      lockBtn.textContent = isLocked ? "🔒 ロック中" : "🔓 ロック";
+      lockBtn.setAttribute("aria-pressed", String(isLocked));
+    }
+    if (banner) {
+      banner.classList.toggle("hidden", !isLocked);
+    }
+  }
+
+  function bindEvents() {
+    $("start").addEventListener("click", () => {
+      if (!isLocked) startTimer();
+    });
+    $("pause").addEventListener("click", () => {
+      if (!isLocked) pauseTimer();
+    });
+    $("plus10").addEventListener("click", () => {
+      if (!isLocked) extendTenSeconds();
+    });
+    $("skipStep").addEventListener("click", () => {
+      if (!isLocked) skipCurrentStep();
+    });
+    $("reset").addEventListener("click", () => {
+      if (!isLocked) resetTimer(true);
+    });
+
+    $("lockBtn").addEventListener("click", () => setLockState(!isLocked));
+    $("unlockBtn").addEventListener("click", () => setLockState(false));
+    $("fullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+      });
+    });
+
+    $("apply").addEventListener("click", () => {
+      resetTimer(false);
+      saveActiveSettings();
+      $("settingsMsg").textContent = "基本設定をタイマーに反映しました。";
+    });
+
+    $("testSound").addEventListener("click", () => {
+      ensureAudioContext();
+      playGong("gong");
+      speakText("音声テスト、正常です", `test-${Date.now()}`);
+      $("settingsMsg").textContent = "ゴングと音声をテスト再生しました。";
+    });
+
+    $("mode").addEventListener("change", () => {
+      renderTimerUI();
+      saveActiveSettings();
+    });
+
+    $("addRoundStep").addEventListener("click", () => {
+      $("builderList").appendChild(createBuilderStepElement({ type: "round", name: "ラウンド練習", min: 3, sec: 0 }));
+    });
+    $("addRestStep").addEventListener("click", () => {
+      $("builderList").appendChild(createBuilderStepElement({ type: "rest", name: "休憩", min: 1, sec: 0 }));
+    });
+
+    $("builderList").addEventListener("change", (e) => {
+      const target = e.target;
+      if (target.classList.contains("step-type")) {
+        const row = target.closest(".step-item");
+        if (row) row.dataset.type = target.value === "rest" ? "rest" : "round";
+      }
+    });
+
+    $("builderList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const row = btn.closest(".step-item");
+      const list = $("builderList");
+      if (!row || !list) return;
+
+      if (btn.classList.contains("step-up") && row.previousElementSibling) {
+        list.insertBefore(row, row.previousElementSibling);
+      } else if (btn.classList.contains("step-down") && row.nextElementSibling) {
+        list.insertBefore(row.nextElementSibling, row);
+      } else if (btn.classList.contains("step-dup")) {
+        const type = row.querySelector(".step-type")?.value || "round";
+        const name = row.querySelector(".step-name")?.value || "";
+        const min = row.querySelector(".step-min")?.value || 0;
+        const sec = row.querySelector(".step-sec")?.value || 0;
+        const clone = createBuilderStepElement({ type, name: `${name} (複製)`, min, sec });
+        row.after(clone);
+      } else if (btn.classList.contains("step-del")) {
+        if (list.children.length > 1) {
+          row.remove();
+        } else {
+          $("builderMsg").textContent = "最低1つのステップが必要です。";
+        }
+      }
+    });
+
+    $("syncFromQuick").addEventListener("click", () => {
+      const q = readQuickSettings();
+      const steps = [];
+      for (let r = 1; r <= q.rounds; r++) {
+        steps.push({ type: "round", name: `ラウンド ${r}`, min: q.roundMin, sec: q.roundSec });
+        if (r < q.rounds && q.autoRest === "on") {
+          steps.push({ type: "rest", name: "インターバル休憩", min: q.restMin, sec: q.restSec });
+        }
+      }
+      $("builderSets").value = q.sets;
+      $("builderSetRest").value = q.setRestSec;
+      renderBuilderSteps(steps);
+      $("builderMsg").textContent = "基本設定からステップ一覧を生成しました。";
+    });
+
+    $("applyBuilder").addEventListener("click", () => {
+      workoutPlan = readWorkoutFromBuilder();
+      resetTimer(true);
+      saveActiveSettings();
+      $("builderMsg").textContent = `「${workoutPlan.title}」をタイマーに反映しました。`;
+    });
+
+    $("savePreset").addEventListener("click", saveCurrentPreset);
+    $("loadPreset").addEventListener("click", loadSelectedPreset);
+    $("deletePreset").addEventListener("click", deleteSelectedPreset);
+
+    $("historyList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".del-history-item");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const next = getHistoryList().filter((it) => it.id !== id);
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(next));
+      } catch {}
+      renderHistoryUI();
+    });
+
+    $("clearHistory").addEventListener("click", () => {
+      if (getHistoryList().length === 0) return;
+      if (!window.confirm("練習履歴をすべて削除しますか？")) return;
+      try {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      } catch {}
+      renderHistoryUI();
+    });
+
+    document.addEventListener("visibilitychange", handleVisibilityRestore);
+    window.addEventListener("pageshow", handleVisibilityRestore);
+    window.addEventListener("focus", handleVisibilityRestore);
+  }
+
+  function setupAutoUpdateServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      if (timerState.status === "running") {
+        pendingUpdateReload = true;
+        const msg = $("settingsMsg");
+        if (msg) {
+          msg.textContent = "新しいバージョンを準備しました。タイマー停止・終了後に自動更新されます。";
+        }
+        return;
+      }
+      refreshing = true;
+      window.location.reload();
+    });
+
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").then((reg) => {
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            reg.update().catch(() => {});
+          }
+        });
+      }).catch(() => {});
+    });
+  }
+
+  function init() {
+    bindEvents();
+    restoreActiveSettings();
+    renderPresetOptions();
+    renderHistoryUI();
+    setupAutoUpdateServiceWorker();
+  }
+
+  init();
+})();
