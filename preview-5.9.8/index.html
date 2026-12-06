@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5f8">
+  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.5.9.8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>FIGHT ROUND TIMER PRO | Ver.5.9.8</title>
+</head>
+<body data-phase="ready">
+  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+
+  <header>
+    <div class="brand">
+      <span class="mark">R</span>
+      <div>
+        <strong>FIGHT ROUND TIMER PRO</strong>
+        <small>Ver.5.9.8 · PORTRAIT SINGLE LAYOUT</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="togglePanelsBtn" type="button" class="ghost gear-button" aria-label="設定を開く" aria-expanded="false" title="設定">⚙</button>
+      <button id="lockBtn" type="button" class="ghost" aria-pressed="false" title="誤操作防止ロック">🔓 ロック</button>
+      <button id="fullscreen" type="button" class="ghost">全画面</button>
+    </div>
+  </header>
+
+  <main id="appMain">
+    <div id="lockBanner" class="lock-banner hidden" role="status" aria-live="polite">
+      <span>🔒 誤操作防止ロック中（タイマー操作・設定変更を保護しています）</span>
+      <button id="unlockBtn" type="button" class="unlock-btn">クリックで解除</button>
+    </div>
+
+    <!-- メインタイマーカード（計測中は設定を隠して特大集中表示） -->
+    <section class="timer-card" aria-label="メインタイマー">
+      <div class="status-row">
+        <span class="status" id="status" data-phase="ready">READY</span>
+        <span class="total-rem-badge" id="totalRemainingBadge">全体残り 09:00</span>
+        <span class="wake-badge" id="wakeBadge" title="画面スリープ抑制状態">スリープ抑制: 待機</span>
+      </div>
+
+      <div class="step-title" id="stepTitle">ラウンド 1</div>
+      <div class="timer-display-wrap">
+        <div class="clock" id="clock">03:00</div>
+      </div>
+      <div class="controls icon-controls timer-overlay-controls" aria-label="タイマー操作">
+        <button id="start" type="button" class="control-icon control-play" aria-label="再生・再開" title="再生・再開">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>再生</span>
+        </button>
+        <button id="pause" type="button" class="control-icon control-pause" hidden aria-label="停止・一時停止" title="停止・一時停止">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg><span>停止</span>
+        </button>
+        <button id="reset" type="button" class="control-icon control-reset" aria-label="リセット" title="リセット">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H2.8L7 4.8 11.2 9H8.1A4.5 4.5 0 1 0 12 7.5z"/></svg><span>リセット</span>
+        </button>
+      </div>
+      <div class="next-preview" id="nextPreview">インターバル休憩 (01:00)</div>
+      <div class="round" id="roundLabel">ROUND 1 / 3 · SET 1 / 1</div>
+
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div id="progress"></div>
+      </div>
+
+    </section>
+
+    <!-- 普段使う定番メニュー・ワンタップ呼び出しバー（待機時に表示） -->
+    <section class="quick-launch-section setup-area" aria-label="定番メニュー・ワンタップ切替">
+      <div class="quick-launch-head">
+        <span class="quick-launch-label">⚡ ワンタップ定番メニュー</span>
+        <span class="quick-launch-hint">タップで即セット（長押しでそのまま開始も可）</span>
+      </div>
+      <div id="quickPresetsBar" class="quick-presets-bar"></div>
+    </section>
+
+    <!-- 設定・編集エリア（スタートすると自動で隠れる） -->
+    <div id="setupPanels" class="setup-area">
+      <div class="settings-toolbar" aria-label="設定画面ヘッダー">
+        <button id="settingsBackBtn" type="button" class="settings-back-btn" aria-label="タイマー画面に戻る">‹</button>
+        <h1>設定</h1>
+      </div>
+      <nav class="tabs" aria-label="機能切り替え">
+        <button type="button" class="tab-btn active" data-tab="quick">基本設定</button>
+        <button type="button" class="tab-btn" data-tab="builder">メニュー作成</button>
+        <button type="button" class="tab-btn" data-tab="presets">マイタイマー保存</button>
+        <button type="button" class="tab-btn" data-tab="history">練習履歴</button>
+      </nav>
+
+      <!-- 1. 基本タイマー設定 -->
+      <section class="panel-card tab-panel active" id="tab-quick">
+        <div class="settings-columns">
+          <section class="settings-group round-settings" aria-label="ラウンド設定">
+            <h3><span class="settings-group-icon">🥊</span>ラウンド設定</h3>
+            <div class="settings-group-fields">
+              <label class="settings-field">ラウンド時間
+                <input id="roundMin" type="number" min="0" max="99" value="3">
+                <input id="roundSec" type="number" min="0" max="59" value="0">
+              </label>
+              <label class="settings-field">休憩時間
+                <input id="restMin" type="number" min="0" max="99" value="1">
+                <input id="restSec" type="number" min="0" max="59" value="0">
+              </label>
+              <label class="settings-field">ラウンド数
+                <input id="rounds" type="number" min="1" max="99" value="3">
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-group set-settings" aria-label="セット設定">
+            <h3><span class="settings-group-icon">▰</span>セット設定</h3>
+            <div class="settings-group-fields">
+              <label class="settings-field">セット数
+                <input id="sets" type="number" min="1" max="50" value="1">
+              </label>
+              <label class="settings-field">セット間休憩
+                <input id="setRestSec" type="number" min="0" max="600" value="60">
+              </label>
+              <label class="settings-field">自動休憩
+                <select id="autoRest">
+                  <option value="on">ON（ラウンド後に自動休憩）</option>
+                  <option value="off">OFF（休憩なしで連続）</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-group sound-settings" aria-label="サウンド・表示設定">
+            <h3><span class="settings-group-icon">🔊</span>サウンド・表示設定</h3>
+            <div class="settings-group-fields sound-fields">
+              <label class="settings-field">表示モード
+                <select id="mode">
+                  <option value="down">カウントダウン</option>
+                  <option value="up">カウントアップ</option>
+                </select>
+              </label>
+              <label class="settings-field">ゴング音
+                <select id="gong">
+                  <option value="classic">ゴング風</option>
+                  <option value="electronic">電子音</option>
+                  <option value="off">消音（画面点滅のみ）</option>
+                </select>
+              </label>
+              <label class="settings-field">ラウンド終了音
+                <select id="roundEndSound">
+                  <option value="classic">ゴング風</option>
+                  <option value="electronic">電子音</option>
+                  <option value="double">電子音（2回）</option>
+                  <option value="off">消音</option>
+                </select>
+              </label>
+              <label class="settings-field setting-wide">終了前ゴング <span id="gongWarningValue" class="setting-value">10秒前</span>
+                <input id="gongWarningSeconds" type="range" min="1" max="60" step="1" value="10">
+                <small>各ステップの終了前にゴングを鳴らします</small>
+              </label>
+              <label class="settings-field flash-setting setting-wide">
+                <span>画面フラッシュ</span>
+                <span class="flash-toggle-line"><input id="screenFlashToggle" type="checkbox" checked><strong>ON</strong><small>切替時・残り時間の点滅通知</small></span>
+              </label>
+              <label class="settings-field">音声カウントダウン
+                <select id="voice">
+                  <option value="on">日本語音声 ON</option>
+                  <option value="off">OFF</option>
+                </select>
+              </label>
+              <label class="settings-field">準備カウント
+                <select id="prepSec">
+                  <option value="0">なし（即スタート）</option>
+                  <option value="3" selected>3秒</option>
+                  <option value="5">5秒</option>
+                  <option value="10">10秒</option>
+                </select>
+              </label>
+            </div>
+            <div class="color-customizer" aria-label="画面カラー設定">
+              <div class="panel-head color-head">
+                <h3>🎨 画面カラーのカスタマイズ</h3>
+                <span class="badge-sub">好きな色を選べます</span>
+              </div>
+              <div class="color-picker-grid">
+                <label class="color-choice"><span>ワークアウト（ラウンド）</span><input id="workoutColor" type="color" value="#d7ff00"><small>ラウンド中の背景色</small></label>
+                <label class="color-choice"><span>インターバル（休憩）</span><input id="intervalColor" type="color" value="#00e5ff"><small>休憩中の背景色</small></label>
+                <label class="color-choice"><span>開始前（準備）</span><input id="prepColor" type="color" value="#ffb000"><small>準備中の背景色</small></label>
+              </div>
+              <div class="row color-actions">
+                <button id="resetColors" type="button" class="ghost">初期カラーに戻す</button>
+                <span id="colorSettingsMsg" class="status-msg" aria-live="polite">色を選ぶとすぐ反映・自動保存されます</span>
+              </div>
+            </div>
+            <div class="settings-sound-test">
+              <button id="testSound" type="button" class="ghost">音声・ゴング・点滅テスト</button>
+              <span id="settingsMsg" class="status-msg" aria-live="polite"></span>
+            </div>
+          </section>
+        </div>
+        <div class="settings-action-bar">
+          <button id="cancelSettings" type="button" class="settings-cancel-btn">キャンセル</button>
+          <button id="apply" type="button" class="settings-save-btn">保存</button>
+        </div>
+      </section>
+
+      <!-- 2. トレーニングメニュービルダー -->
+      <section class="panel-card tab-panel" id="tab-builder">
+        <div class="panel-head">
+          <h2>トレーニングメニュー作成</h2>
+          <div class="builder-head-actions">
+            <button id="addRoundStep" type="button" class="sm-btn">+ ラウンド追加</button>
+            <button id="addRestStep" type="button" class="sm-btn">+ 休憩追加</button>
+          </div>
+        </div>
+        <p class="sub-desc">シャドー・ミット・サンドバッグなど、種目ごとに異なる時間と自動休憩を組み合わせられます。</p>
+
+        <div class="builder-meta">
+          <label>メニュー名
+            <input id="workoutTitle" type="text" maxlength="50" placeholder="例：キックボクシング基本フルコース" value="カスタムメニュー">
+          </label>
+          <label>繰り返しセット数
+            <input id="builderSets" type="number" min="1" max="50" value="1">
+          </label>
+          <label>セット間休憩（秒）
+            <input id="builderSetRest" type="number" min="0" max="600" value="60">
+          </label>
+        </div>
+
+        <div id="builderList" class="builder-list" aria-label="トレーニングステップ一覧"></div>
+
+        <div class="row">
+          <button id="applyBuilder" type="button" class="primary-sm">このメニューをタイマーに反映</button>
+          <button id="syncFromQuick" type="button" class="ghost">基本設定からステップ生成</button>
+          <span id="builderMsg" class="status-msg" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <!-- 3. マイタイマー・プリセット管理 -->
+      <section class="panel-card tab-panel" id="tab-presets">
+        <div class="panel-head">
+          <h2>マイタイマー保存・管理</h2>
+          <span class="badge-sub">ワンタップバーにも自動反映</span>
+        </div>
+        <p class="sub-desc">保存したメニューは画面上部の「ワンタップ定番メニュー」にも追加され、いつでも1タップで呼び出せます。</p>
+        <div class="row">
+          <input id="presetName" type="text" maxlength="40" placeholder="例：ミット打ち 3分×3R / スパー 2分×5R">
+          <button id="savePreset" type="button" class="primary-sm">マイタイマーに保存</button>
+        </div>
+        <div class="row">
+          <select id="presetSelect" aria-label="保存済みプリセット一覧">
+            <option value="">保存済みマイタイマーを選択</option>
+          </select>
+          <button id="loadPreset" type="button">読込</button>
+          <button id="deletePreset" type="button" class="danger">削除</button>
+        </div>
+        <div id="presetMsg" class="status-msg" aria-live="polite"></div>
+      </section>
+
+      <!-- 4. 練習履歴 -->
+      <section class="panel-card tab-panel" id="tab-history">
+        <div class="panel-head">
+          <h2>練習履歴</h2>
+          <button id="clearHistory" type="button" class="danger sm-btn">履歴を全削除</button>
+        </div>
+        <div class="history-summary" id="historySummary">累計練習: 0回 · 合計時間: 00:00</div>
+        <ul id="historyList" class="history-list" aria-label="練習履歴一覧"></ul>
+      </section>
+
+      <p class="note">
+        ※スタートを押すと設定欄が自動で隠れ、数字とラウンド数が大きく表示されます。設定を直したい時は「リセット」または右上の「設定表示」を押してください。<br>
+        ※iPhone（iOS Safari）では、画面をロックせず本アプリを表示したまま（誤操作ロックON＋スリープ抑制ON）でご使用いただくと音声とフラッシュ通知が安定して動作します。
+      </p>
+    </div>
+  </main>
+
+  <footer>FIGHT ROUND TIMER PRO <span>Ver.5.9.8</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
