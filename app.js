@@ -1443,7 +1443,8 @@
     const configs = [
       { id: "rounds", max: 99, label: "ラウンド" },
       { id: "sets", max: 99, label: "セット" },
-      { id: "builderSets", max: 99, label: "セット" }
+      { id: "builderSets", max: 99, label: "セット" },
+      { id: "gongWarningSeconds", max: 60, label: "秒前" }
     ];
     configs.forEach(({ id, max, label }) => {
       const source = $(id);
@@ -1526,70 +1527,6 @@
     });
   }
 
-  // ラウンド終了音も既存の▲▼ダイヤル式で選択できるようにする
-  function setupSelectDialControl() {
-    const source = $("roundEndSound");
-    const field = source?.closest("label");
-    if (!source || !field || field.querySelector(".select-dial-control")) return;
-
-    source.classList.add("time-source-hidden");
-    source.tabIndex = -1;
-    source.setAttribute("aria-hidden", "true");
-
-    const wrap = document.createElement("div");
-    wrap.className = "combined-time-control count-dial-control select-dial-control";
-
-    const display = document.createElement("input");
-    display.type = "text";
-    display.readOnly = true;
-    display.className = "combined-time-direct";
-    display.setAttribute("aria-label", "ラウンド終了音");
-
-    const switchBtn = document.createElement("button");
-    switchBtn.type = "button";
-    switchBtn.className = "combined-time-switch";
-    switchBtn.setAttribute("aria-label", "ラウンド終了音をダイヤル式で選択");
-    switchBtn.title = "ダイヤル式で選択";
-    const up = document.createElement("span");
-    up.className = "combined-time-arrow-up";
-    up.textContent = "▲";
-    const down = document.createElement("span");
-    down.className = "combined-time-arrow-down";
-    down.textContent = "▼";
-    switchBtn.append(up, down);
-
-    const dial = document.createElement("div");
-    dial.className = "combined-time-dial hidden";
-    const select = source.cloneNode(true);
-    select.removeAttribute("id");
-    select.removeAttribute("name");
-    select.setAttribute("aria-label", "ラウンド終了音の種類");
-    dial.appendChild(select);
-    wrap.append(display, switchBtn, dial);
-    field.appendChild(wrap);
-
-    const sync = () => {
-      select.value = source.value;
-      display.value = source.options[source.selectedIndex]?.textContent || "";
-    };
-    wrap._refreshSelectUI = sync;
-    switchBtn.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      const opening = dial.classList.contains("hidden");
-      dial.classList.toggle("hidden", !opening);
-      switchBtn.classList.toggle("is-active", opening);
-      if (opening) select.focus({ preventScroll: true });
-    });
-    select.addEventListener("change", () => {
-      source.value = select.value;
-      source.dispatchEvent(new Event("input", { bubbles: true }));
-      source.dispatchEvent(new Event("change", { bubbles: true }));
-      sync();
-    });
-    source.addEventListener("change", sync);
-    sync();
-  }
 
   function refreshCombinedTimeControls() {
     document.querySelectorAll(".combined-time-control").forEach(control => { control._refreshTimeUI?.(); control._refreshCountUI?.(); control._refreshSelectUI?.(); });
@@ -1913,7 +1850,6 @@
     setupTimeWheels();
       setupCombinedTimeControls();
     setupCountDialControls();
-    setupSelectDialControl();
     bindEvents();
     restoreActiveSettings();
     refreshCombinedTimeControls();
