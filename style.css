@@ -3774,3 +3774,12 @@ html body.is-focus-mode .status-row .status {
   font-size: clamp(25px, 4.2vh, 40px) !important;
 }
 
+
+
+/* Ver.5.9.27 — improve color customizer label contrast */
+body.portrait-settings-open #tab-quick .color-choice span,
+body.portrait-settings-open #tab-quick .color-choice small,
+body.portrait-settings-open .color-customizer .color-choice span,
+body.portrait-settings-open .color-customizer .color-choice small {
+  color: #000000 !important;
+}
