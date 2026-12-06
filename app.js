@@ -103,8 +103,38 @@
   // 画面フラッシュ点滅（Timer Plus風視覚通知）
   // =========================================================
   let flashTimerId = null;
+  const FLASH_SETTING_KEY = "fightRoundTimerScreenFlashV1";
+  const GONG_DURATION_KEY = "fightRoundTimerGongDurationV1";
+
+  function isScreenFlashEnabled() {
+    try { return localStorage.getItem(FLASH_SETTING_KEY) !== "off"; }
+    catch { return true; }
+  }
+
+  function getGongDuration() {
+    const inputValue = Number($("gongDuration")?.value);
+    return Number.isFinite(inputValue) ? Math.min(5, Math.max(0.5, inputValue)) : 2.2;
+  }
+
+  function updateGongDurationLabel() {
+    const output = $("gongDurationValue");
+    if (output) output.textContent = `${getGongDuration().toFixed(1)}秒`;
+  }
+
+  function restoreAudioVisualPreferences() {
+    const flashToggle = $("screenFlashToggle");
+    if (flashToggle) flashToggle.checked = isScreenFlashEnabled();
+    let duration = 2.2;
+    try {
+      const saved = Number(localStorage.getItem(GONG_DURATION_KEY));
+      if (Number.isFinite(saved) && saved >= 0.5 && saved <= 5) duration = saved;
+    } catch {}
+    if ($("gongDuration")) $("gongDuration").value = String(duration);
+    updateGongDurationLabel();
+  }
 
   function triggerScreenFlash(times = 1) {
+    if (!isScreenFlashEnabled()) return;
     const overlay = $("flashOverlay");
     if (!overlay) return;
     if (flashTimerId) {
@@ -158,34 +188,29 @@
       osc.connect(gain);
       gain.connect(ctx.destination);
 
+      const configuredDuration = getGongDuration();
       if (mode === "classic") {
         if (type === "warning") {
+          const dur = 0.25;
           osc.type = "triangle";
           osc.frequency.setValueAtTime(740, now);
           gain.gain.setValueAtTime(0.35, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
           osc.start(now);
-          osc.stop(now + 0.26);
-        } else if (type === "finish") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(540, now);
-          osc.frequency.exponentialRampToValueAtTime(92, now + 2.4);
-          gain.gain.setValueAtTime(0.55, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
-          osc.start(now);
-          osc.stop(now + 2.55);
+          osc.stop(now + dur + 0.02);
         } else {
+          const dur = configuredDuration;
           osc.type = "sine";
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(95, now + 2.1);
-          gain.gain.setValueAtTime(0.5, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+          osc.frequency.setValueAtTime(type === "finish" ? 540 : 520, now);
+          osc.frequency.exponentialRampToValueAtTime(92, now + dur * 0.96);
+          gain.gain.setValueAtTime(type === "finish" ? 0.55 : 0.5, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
           osc.start(now);
-          osc.stop(now + 2.25);
+          osc.stop(now + dur + 0.03);
         }
       } else {
         const freq = type === "warning" ? 1046 : type === "finish" ? 1318 : 880;
-        const dur = type === "warning" ? 0.18 : type === "finish" ? 0.8 : 0.45;
+        const dur = type === "warning" ? 0.18 : configuredDuration;
         osc.type = "square";
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.24, now);
@@ -1207,6 +1232,23 @@
     });
     $("resetColors").addEventListener("click", () => applyPhaseColors(DEFAULT_PHASE_COLORS, true));
 
+    $("screenFlashToggle")?.addEventListener("change", (event) => {
+      const enabled = Boolean(event.target.checked);
+      try { localStorage.setItem(FLASH_SETTING_KEY, enabled ? "on" : "off"); } catch {}
+      if (!enabled) {
+        const overlay = $("flashOverlay");
+        overlay?.classList.remove("is-flashing");
+        if (flashTimerId) clearTimeout(flashTimerId);
+        flashTimerId = null;
+      }
+      const msg = $("settingsMsg");
+      if (msg) msg.textContent = enabled ? "画面フラッシュをONにしました。" : "画面フラッシュをOFFにしました。";
+    });
+    $("gongDuration")?.addEventListener("input", () => {
+      updateGongDurationLabel();
+      try { localStorage.setItem(GONG_DURATION_KEY, String(getGongDuration())); } catch {}
+    });
+
     $("start").addEventListener("click", () => {
       if (!isLocked) startTimer();
     });
@@ -1413,6 +1455,7 @@
 
   function init() {
     restorePhaseColors();
+    restoreAudioVisualPreferences();
     bindEvents();
     restoreActiveSettings();
     renderPresetOptions();

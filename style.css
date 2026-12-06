@@ -1705,3 +1705,86 @@ button.primary:hover:not(:disabled), button.primary-sm:hover:not(:disabled), #st
   .clock { font-size:min(33vw, 49vh) !important; }
   .next-preview, .round { font-size:clamp(11px,3.1vw,14px) !important; }
 }
+
+
+/* Ver.4.6: phase-wide color transitions, reliable landscape controls and audio settings */
+body[data-phase="round"] {
+  background:var(--neon-workout, #d7ff00) !important;
+  color:#101114 !important;
+}
+body[data-phase="rest"] {
+  background:var(--neon-rest, #00e5ff) !important;
+  color:#101114 !important;
+}
+body[data-phase="prep"] {
+  background:var(--neon-prep, #ffb000) !important;
+  color:#101114 !important;
+}
+body[data-phase="round"] .timer-card,
+body[data-phase="round"] .timer-display-wrap { background:var(--neon-workout, #d7ff00) !important; }
+body[data-phase="rest"] .timer-card,
+body[data-phase="rest"] .timer-display-wrap { background:var(--neon-rest, #00e5ff) !important; }
+body[data-phase="prep"] .timer-card,
+body[data-phase="prep"] .timer-display-wrap { background:var(--neon-prep, #ffb000) !important; }
+body[data-phase="round"] .clock,
+body[data-phase="rest"] .clock,
+body[data-phase="prep"] .clock { color:#101114 !important; text-shadow:none !important; }
+body[data-phase="round"] .step-title,
+body[data-phase="rest"] .step-title,
+body[data-phase="prep"] .step-title { color:#fff !important; }
+
+.setting-wide { grid-column:1 / -1; }
+.setting-value { display:inline-block; margin-left:8px; color:var(--red); font-weight:900; font-variant-numeric:tabular-nums; }
+#gongDuration { width:100%; min-height:34px; padding:0; accent-color:var(--red); }
+.flash-setting { display:flex; flex-direction:column; gap:8px; }
+.flash-toggle-line { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.flash-toggle-line input[type="checkbox"] { width:24px; height:24px; min-height:24px; accent-color:var(--red); }
+.flash-toggle-line strong { color:#16a34a; }
+.flash-toggle-line small { color:var(--muted); }
+
+/* Portrait: pin reset directly over the upper frame, not inside the timer digits area. */
+@media (orientation:portrait) and (max-width:700px) {
+  .timer-overlay-controls .control-reset {
+    position:fixed !important;
+    top:calc(env(safe-area-inset-top) + 9px) !important;
+    right:12px !important; left:auto !important;
+    z-index:60 !important;
+  }
+  .status-row { position:relative !important; z-index:10 !important; }
+}
+
+/* Landscape: explicitly restore both state-dependent transport buttons and improve legibility. */
+@media (orientation:landscape) and (max-height:700px) {
+  .timer-overlay-controls {
+    position:fixed !important; display:block !important;
+    top:calc(env(safe-area-inset-top) + 1vh) !important;
+    left:0 !important; right:0 !important;
+    width:100vw !important; height:12vh !important;
+    z-index:80 !important; pointer-events:none !important;
+    transform:none !important;
+  }
+  .timer-overlay-controls .control-icon {
+    position:absolute !important; top:0 !important;
+    display:flex !important; visibility:visible !important;
+    width:clamp(46px,10vh,70px) !important;
+    height:clamp(46px,10vh,70px) !important;
+    min-width:0 !important; min-height:0 !important;
+    padding:8px !important; border-radius:50% !important;
+    background:#17191f !important; color:#fff !important;
+    border:2px solid #fff !important;
+    box-shadow:0 2px 12px rgba(0,0,0,.5) !important;
+    opacity:1 !important; pointer-events:auto !important;
+  }
+  .timer-overlay-controls .control-reset { left:1.5vw !important; right:auto !important; }
+  .timer-overlay-controls .control-play,
+  .timer-overlay-controls .control-pause { right:1.5vw !important; left:auto !important; }
+  .timer-overlay-controls .control-icon svg { width:68% !important; height:68% !important; fill:currentColor !important; }
+  .timer-overlay-controls .is-hidden-control { display:none !important; }
+  .step-title { color:#fff !important; background:#17191f !important; text-shadow:0 1px 3px #000 !important; }
+  .round, .next-preview {
+    color:#fff !important; background:rgba(10,12,16,.94) !important;
+    border:1px solid rgba(255,255,255,.55) !important;
+    text-shadow:0 1px 2px #000 !important;
+  }
+  .clock { color:#101114 !important; text-shadow:0 1px 0 rgba(255,255,255,.25) !important; }
+}
