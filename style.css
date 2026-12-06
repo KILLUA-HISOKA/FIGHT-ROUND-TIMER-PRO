@@ -4060,3 +4060,95 @@ body.portrait-settings-open #setupPanels .tab-panel.active {
     border-radius: 12px !important;
   }
 }
+
+
+/* Ver.5.9.6 STAGING refinement: align gear/reset to the header band itself.
+   Absolute positioning relative to the same top band avoids viewport safe-area drift. */
+@media (orientation: portrait) and (max-width: 700px) {
+  html body:not(.portrait-settings-open) .timer-card,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card {
+    --portrait-band-h: clamp(88px, 12vh, 108px);
+    --portrait-top-icon-size: clamp(56px, 8vh, 72px);
+    grid-template-rows: var(--portrait-band-h) minmax(0, 1fr) var(--portrait-band-h) 4px !important;
+  }
+
+  html body:not(.portrait-settings-open) > header,
+  html body.is-focus-mode:not(.portrait-settings-open) > header {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: var(--portrait-band-h, clamp(88px, 12vh, 108px)) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    pointer-events: none !important;
+    z-index: 220 !important;
+  }
+
+  html body:not(.portrait-settings-open) > header .header-actions,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .header-actions {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+
+  html body:not(.portrait-settings-open) > header .header-actions #togglePanelsBtn.gear-button,
+  html body.is-focus-mode:not(.portrait-settings-open) > header .header-actions #togglePanelsBtn.gear-button {
+    position: absolute !important;
+    top: 50% !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: var(--portrait-top-icon-size, 64px) !important;
+    height: var(--portrait-top-icon-size, 64px) !important;
+    min-width: var(--portrait-top-icon-size, 64px) !important;
+    min-height: var(--portrait-top-icon-size, 64px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 2px solid #fff000 !important;
+    border-radius: 50% !important;
+    background: #111318 !important;
+    color: #fff000 !important;
+    font-size: clamp(28px, 4vh, 38px) !important;
+    line-height: 1 !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.28) !important;
+    pointer-events: auto !important;
+    z-index: 221 !important;
+  }
+
+  html body:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-reset,
+  html body.is-focus-mode:not(.portrait-settings-open) .timer-card > .timer-overlay-controls .control-reset {
+    position: absolute !important;
+    top: calc(var(--portrait-band-h, 96px) / 2) !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: var(--portrait-top-icon-size, 64px) !important;
+    height: var(--portrait-top-icon-size, 64px) !important;
+    min-width: var(--portrait-top-icon-size, 64px) !important;
+    min-height: var(--portrait-top-icon-size, 64px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 2px solid #454955 !important;
+    border-radius: 50% !important;
+    background: #111318 !important;
+    color: #fff000 !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.28) !important;
+    pointer-events: auto !important;
+    z-index: 221 !important;
+  }
+}
