@@ -292,8 +292,9 @@
 
     const toggleBtn = $("togglePanelsBtn");
     if (toggleBtn) {
-      toggleBtn.classList.toggle("hidden", !isActiveSession);
-      toggleBtn.textContent = hideSetup ? "⚙️ 設定表示" : "🎯 集中表示";
+      toggleBtn.classList.remove("hidden");
+      toggleBtn.setAttribute("aria-label", document.body.classList.contains("portrait-settings-open") ? "設定を閉じる" : "設定を開く");
+      toggleBtn.setAttribute("aria-expanded", document.body.classList.contains("portrait-settings-open") ? "true" : "false");
     }
   }
 
@@ -610,10 +611,10 @@
 
     $("clock").textContent = formatTime(shownSec);
     $("stepTitle").textContent = step.title;
-    $("roundLabel").textContent = `ROUND ${step.roundIndex} / ${step.totalRoundsInSet} · SET ${step.setIndex} / ${step.totalSets}`;
+    $("roundLabel").textContent = `残りセット ${Math.max(0, step.totalSets - step.setIndex)}`;
     $("nextPreview").textContent = next
-      ? `次: ${next.title} (${formatTime(next.durationSec)})`
-      : "次: トレーニング終了";
+      ? `次のセット：${next.title}`
+      : "次のセット：終了";
 
     const totalRemBadge = $("totalRemainingBadge");
     if (totalRemBadge) {
@@ -1218,7 +1219,11 @@
 
     $("togglePanelsBtn").addEventListener("click", () => {
       if (isLocked) return;
-      forceShowSetupDuringRun = !forceShowSetupDuringRun;
+      const opened = document.body.classList.toggle("portrait-settings-open");
+      forceShowSetupDuringRun = opened;
+      const button = $("togglePanelsBtn");
+      button.setAttribute("aria-expanded", opened ? "true" : "false");
+      button.setAttribute("aria-label", opened ? "設定を閉じる" : "設定を開く");
       updateFocusLayout();
     });
 
