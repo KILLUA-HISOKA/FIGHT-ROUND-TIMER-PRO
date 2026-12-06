@@ -9,6 +9,34 @@
     HISTORY: "fightRoundTimerHistoryV31"
   };
 
+  // デフォルトの定番メニュー（保存済みマイタイマーと合わせてワンタップ表示）
+  const BUILTIN_QUICK_MENUS = [
+    {
+      id: "builtin-pro3x3",
+      label: "基本 3分 × 3R",
+      sub: "休憩1分 · 準備3秒",
+      config: { roundMin: 3, roundSec: 0, restMin: 1, restSec: 0, rounds: 3, sets: 1, setRestSec: 60, autoRest: "on", prepSec: 3 }
+    },
+    {
+      id: "builtin-ama2x3",
+      label: "アマ試合 2分 × 3R",
+      sub: "休憩1分 · 準備3秒",
+      config: { roundMin: 2, roundSec: 0, restMin: 1, restSec: 0, rounds: 3, sets: 1, setRestSec: 60, autoRest: "on", prepSec: 3 }
+    },
+    {
+      id: "builtin-spar3x5",
+      label: "スパー 3分 × 5R",
+      sub: "休憩1分 · 準備5秒",
+      config: { roundMin: 3, roundSec: 0, restMin: 1, restSec: 0, rounds: 5, sets: 1, setRestSec: 60, autoRest: "on", prepSec: 5 }
+    },
+    {
+      id: "builtin-tabata",
+      label: "タバタ HIIT 20秒×8",
+      sub: "休憩10秒 · 準備5秒",
+      config: { roundMin: 0, roundSec: 20, restMin: 0, restSec: 10, rounds: 8, sets: 1, setRestSec: 60, autoRest: "on", prepSec: 5 }
+    }
+  ];
+
   function safe(value) {
     return String(value ?? "")
       .replace(/&/g, "&amp;")
@@ -41,6 +69,36 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
+  // =========================================================
+  // 画面フラッシュ点滅（Timer Plus風視覚通知）
+  // =========================================================
+  let flashTimerId = null;
+
+  function triggerScreenFlash(times = 1) {
+    const overlay = $("flashOverlay");
+    if (!overlay) return;
+    if (flashTimerId) {
+      clearTimeout(flashTimerId);
+      flashTimerId = null;
+    }
+
+    let count = 0;
+    const pulse = () => {
+      overlay.classList.add("is-flashing");
+      flashTimerId = setTimeout(() => {
+        overlay.classList.remove("is-flashing");
+        count++;
+        if (count < times) {
+          flashTimerId = setTimeout(pulse, 130);
+        }
+      }, 140);
+    };
+    pulse();
+  }
+
+  // =========================================================
+  // 音声 & ゴングエンジン
+  // =========================================================
   let audioCtx = null;
   let lastSpokenKey = "";
 
@@ -129,13 +187,16 @@
     }
   }
 
+  // =========================================================
+  // Screen Wake Lock API
+  // =========================================================
   let wakeLockSentinel = null;
 
   function updateWakeBadge(isActive, supported = true) {
     const badge = $("wakeBadge");
     if (!badge) return;
     if (!supported) {
-      badge.textContent = "スリープ抑制: 非対応端末";
+      badge.textContent = "スリープ抑制: 非対応";
       badge.classList.remove("active");
       return;
     }
@@ -178,11 +239,33 @@
     }
   }
 
+  // =========================================================
+  // 集中表示モード（スタートで設定欄を隠す／戻す）
+  // =========================================================
+  let forceShowSetupDuringRun = false;
+
+  function updateFocusLayout() {
+    const isActiveSession = timerState.status === "running" || timerState.status === "paused";
+    const hideSetup = isActiveSession && !forceShowSetupDuringRun;
+    document.body.classList.toggle("is-focus-mode", hideSetup);
+
+    const toggleBtn = $("togglePanelsBtn");
+    if (toggleBtn) {
+      toggleBtn.classList.toggle("hidden", !isActiveSession);
+      toggleBtn.textContent = hideSetup ? "⚙️ 設定表示" : "🎯 集中表示";
+    }
+  }
+
+  // =========================================================
+  // ワークアウト構成 & ビルダー管理
+  // =========================================================
   let workoutPlan = {
     source: "quick",
     title: "基本トレーニング",
     sequence: []
   };
+
+  let selectedQuickMenuId = "builtin-pro3x3";
 
   function readQuickSettings() {
     const roundMin = clampInt($("roundMin").value, 0, 99, 3);
@@ -219,7 +302,7 @@
     };
   }
 
-  function buildSequenceFromQuick(settings) {
+  function buildSequenceFromQuick(settings, customTitle = "") {
     const roundDur = Math.max(1, settings.roundMin * 60 + settings.roundSec);
     const restDur = settings.restMin * 60 + settings.restSec;
     const seq = [];
@@ -277,7 +360,7 @@
 
     return {
       source: "quick",
-      title: `${formatTime(roundDur)} × ${settings.rounds}R${settings.sets > 1 ? ` (${settings.sets}SET)` : ""}`,
+      title: customTitle || `${formatTime(roundDur)} × ${settings.rounds}R${settings.sets > 1 ? ` (${settings.sets}SET)` : ""}`,
       sequence: seq
     };
   }
@@ -416,6 +499,9 @@
     ]);
   }
 
+  // =========================================================
+  // 実経過時刻基準タイマーエンジン
+  // =========================================================
   let pendingUpdateReload = false;
 
   const timerState = {
@@ -460,6 +546,16 @@
     return Math.max(0, timerState.pausedRemainingMs);
   }
 
+  function getTotalWorkoutRemainingSec(nowEpoch = Date.now()) {
+    if (timerState.status === "finished") return 0;
+    const currentRemSec = getRemainingMs(nowEpoch) / 1000;
+    let futureSec = 0;
+    for (let i = timerState.stepIndex + 1; i < workoutPlan.sequence.length; i++) {
+      futureSec += workoutPlan.sequence[i].durationSec || 0;
+    }
+    return currentRemSec + futureSec;
+  }
+
   function renderTimerUI(nowEpoch = Date.now()) {
     const step = getCurrentStep();
     const next = getNextStep();
@@ -477,6 +573,11 @@
       ? `次: ${next.title} (${formatTime(next.durationSec)})`
       : "次: トレーニング終了";
 
+    const totalRemBadge = $("totalRemainingBadge");
+    if (totalRemBadge) {
+      totalRemBadge.textContent = `全体残り ${formatTime(getTotalWorkoutRemainingSec(nowEpoch))}`;
+    }
+
     const statusEl = $("status");
     const progressEl = $("progress");
     progressEl.classList.remove("is-rest", "is-prep");
@@ -484,17 +585,21 @@
     if (timerState.status === "finished") {
       statusEl.textContent = "FINISH";
       statusEl.dataset.phase = "finish";
+      document.body.dataset.phase = "finish";
       progressEl.style.width = "0%";
     } else if (timerState.status === "paused") {
       statusEl.textContent = "PAUSED";
       statusEl.dataset.phase = "paused";
+      document.body.dataset.phase = "paused";
     } else if (timerState.status === "ready") {
       statusEl.textContent = "READY";
       statusEl.dataset.phase = "ready";
+      document.body.dataset.phase = "ready";
     } else {
       const phaseLabel = step.type === "rest" ? "REST" : step.type === "prep" ? "READY" : "ROUND";
       statusEl.textContent = phaseLabel;
       statusEl.dataset.phase = step.type;
+      document.body.dataset.phase = step.type;
     }
 
     if (step.type === "rest") progressEl.classList.add("is-rest");
@@ -511,6 +616,7 @@
 
     $("start").disabled = timerState.status === "running";
     $("pause").disabled = timerState.status !== "running";
+    updateFocusLayout();
   }
 
   function loadStepAt(index, startEpochMs = null) {
@@ -528,10 +634,12 @@
   function completeWorkout(nowEpoch = Date.now()) {
     timerState.status = "finished";
     timerState.pausedRemainingMs = 0;
+    forceShowSetupDuringRun = false;
     stopTickLoop();
     releaseWakeLock();
 
     playGong("finish");
+    triggerScreenFlash(3);
     speakText("トレーニング終了", "workout-finish");
     saveHistoryRecord(nowEpoch);
     renderTimerUI(nowEpoch);
@@ -560,6 +668,7 @@
         const nextStep = getCurrentStep();
         playGong("gong");
         if (!isBackgroundCatchup) {
+          triggerScreenFlash(2);
           if (nextStep.type === "rest") {
             speakText("休憩", `step-start-${nextIdx}`);
           } else if (nextStep.type === "round") {
@@ -582,9 +691,16 @@
       const key = `${stepKeyPrefix}-10`;
       if (lastSpokenKey !== key) {
         playGong("warning");
+        triggerScreenFlash(1);
         speakText("残り10秒", key);
       }
-    } else if (remSecCeil >= 1 && remSecCeil <= 5) {
+    } else if (remSecCeil >= 1 && remSecCeil <= 3) {
+      const key = `${stepKeyPrefix}-${remSecCeil}`;
+      if (lastSpokenKey !== key) {
+        triggerScreenFlash(1);
+        speakText(String(remSecCeil), key);
+      }
+    } else if (remSecCeil >= 4 && remSecCeil <= 5) {
       const key = `${stepKeyPrefix}-${remSecCeil}`;
       speakText(String(remSecCeil), key);
     }
@@ -612,6 +728,7 @@
     if (timerState.status === "running") return;
     ensureAudioContext();
     requestWakeLock();
+    forceShowSetupDuringRun = false;
 
     const nowEpoch = Date.now();
 
@@ -619,12 +736,14 @@
       timerState.totalElapsedRoundMs = 0;
       loadStepAt(0, nowEpoch);
       playGong("gong");
+      triggerScreenFlash(1);
       const firstStep = getCurrentStep();
       speakText(firstStep.type === "prep" ? "準備してください" : "スタート", "start-0");
     } else if (timerState.status === "ready") {
       timerState.totalElapsedRoundMs = 0;
       timerState.stepEndEpochMs = nowEpoch + timerState.pausedRemainingMs;
       playGong("gong");
+      triggerScreenFlash(1);
       const firstStep = getCurrentStep();
       speakText(firstStep.type === "prep" ? "準備してください" : "スタート", "start-0");
     } else if (timerState.status === "paused") {
@@ -651,6 +770,7 @@
   function resetTimer(keepPlan = true) {
     stopTickLoop();
     releaseWakeLock();
+    forceShowSetupDuringRun = false;
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -702,6 +822,7 @@
     if (timerState.status === "running") {
       loadStepAt(nextIdx, nowEpoch);
       playGong("gong");
+      triggerScreenFlash(1);
     } else {
       loadStepAt(nextIdx, null);
     }
@@ -723,8 +844,84 @@
     }
   }
 
+  // =========================================================
+  // 定番メニュー・ワンタップ呼び出し & プリセット管理
+  // =========================================================
   function getAllPresets() {
     return safeJsonParse(localStorage.getItem(STORAGE_KEYS.PRESETS), {});
+  }
+
+  function applyConfigObject(item, labelName = "", menuId = "") {
+    if (!item || typeof item !== "object") return;
+
+    $("roundMin").value = clampInt(item.roundMin, 0, 99, 3);
+    $("roundSec").value = clampInt(item.roundSec, 0, 59, 0);
+    $("restMin").value = clampInt(item.restMin, 0, 99, 1);
+    $("restSec").value = clampInt(item.restSec, 0, 59, 0);
+    $("rounds").value = clampInt(item.rounds, 1, 99, 3);
+    $("sets").value = clampInt(item.sets, 1, 50, 1);
+    $("setRestSec").value = clampInt(item.setRestSec, 0, 600, 60);
+    $("autoRest").value = item.autoRest === "off" ? "off" : "on";
+    if (item.mode) $("mode").value = item.mode === "up" ? "up" : "down";
+    if (item.gong && ["classic", "electronic", "off"].includes(item.gong)) $("gong").value = item.gong;
+    if (item.voice) $("voice").value = item.voice === "off" ? "off" : "on";
+    if (item.prepSec !== undefined) $("prepSec").value = clampInt(item.prepSec, 0, 60, 3);
+
+    if (item.builder && Array.isArray(item.builder.steps) && item.builder.steps.length > 0) {
+      $("workoutTitle").value = String(item.builder.title || labelName || "カスタムメニュー");
+      $("builderSets").value = clampInt(item.builder.sets, 1, 50, 1);
+      $("builderSetRest").value = clampInt(item.builder.setRestSec, 0, 600, 60);
+      renderBuilderSteps(item.builder.steps);
+    }
+
+    selectedQuickMenuId = menuId;
+
+    if (item.activeSource === "builder" && item.builder) {
+      workoutPlan = readWorkoutFromBuilder();
+      resetTimer(true);
+    } else {
+      const q = readQuickSettings();
+      workoutPlan = buildSequenceFromQuick(q, labelName);
+      resetTimer(true);
+    }
+
+    saveActiveSettings();
+    renderQuickLaunchBar();
+  }
+
+  function renderQuickLaunchBar() {
+    const container = $("quickPresetsBar");
+    if (!container) return;
+
+    const saved = getAllPresets();
+    const userChips = Object.keys(saved).map((name) => {
+      const p = saved[name];
+      const isBuilder = p && p.activeSource === "builder" && p.builder;
+      const subText = isBuilder
+        ? `カスタム · ${p.builder.steps.length}ステップ`
+        : `${formatTime((clampInt(p.roundMin, 0, 99, 3) * 60) + clampInt(p.roundSec, 0, 59, 0))} × ${clampInt(p.rounds, 1, 99, 3)}R`;
+      return {
+        id: `user:${name}`,
+        name,
+        sub: subText,
+        isUser: true
+      };
+    });
+
+    const builtinChips = BUILTIN_QUICK_MENUS.map((b) => ({
+      id: b.id,
+      name: b.label,
+      sub: b.sub,
+      isUser: false
+    }));
+
+    const allChips = [...userChips, ...builtinChips];
+    container.innerHTML = allChips.map((chip) => `
+      <button type="button" class="quick-preset-chip ${selectedQuickMenuId === chip.id ? "is-active" : ""}" data-chip-id="${safe(chip.id)}">
+        <strong>${chip.isUser ? "★ " : ""}${safe(chip.name)}</strong>
+        <span>${safe(chip.sub)}</span>
+      </button>
+    `).join("");
   }
 
   function renderPresetOptions(selectedName = "") {
@@ -733,15 +930,16 @@
     const data = getAllPresets();
     const keys = Object.keys(data);
 
-    select.innerHTML = `<option value="">保存済みプリセットを選択 (${keys.length}件)</option>` +
+    select.innerHTML = `<option value="">保存済みマイタイマーを選択 (${keys.length}件)</option>` +
       keys.map((k) => `<option value="${safe(k)}" ${k === selectedName ? "selected" : ""}>${safe(k)}</option>`).join("");
+    renderQuickLaunchBar();
   }
 
   function saveCurrentPreset() {
     const name = ($("presetName")?.value || "").trim();
     const msg = $("presetMsg");
     if (!name) {
-      if (msg) msg.textContent = "プリセット名を入力してください。";
+      if (msg) msg.textContent = "メニュー名を入力してください。";
       return;
     }
 
@@ -750,7 +948,7 @@
     const builder = readWorkoutFromBuilder();
 
     data[name] = {
-      version: "3.1",
+      version: "3.2",
       activeSource: workoutPlan.source,
       ...quick,
       builder: {
@@ -763,10 +961,11 @@
 
     try {
       localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(data));
+      selectedQuickMenuId = `user:${name}`;
       renderPresetOptions(name);
-      if (msg) msg.textContent = `「${name}」を保存しました。`;
+      if (msg) msg.textContent = `「${name}」をマイタイマーに保存しました（上部バーから1タップで呼出できます）。`;
     } catch {
-      if (msg) msg.textContent = "保存に失敗しました（ストレージ容量を確認してください）。";
+      if (msg) msg.textContent = "保存に失敗しました。";
     }
   }
 
@@ -774,45 +973,18 @@
     const name = $("presetSelect")?.value || "";
     const msg = $("presetMsg");
     if (!name) {
-      if (msg) msg.textContent = "読み込むプリセットを選択してください。";
+      if (msg) msg.textContent = "読み込むマイタイマーを選択してください。";
       return;
     }
 
     const data = getAllPresets();
     const item = data[name];
     if (!item || typeof item !== "object") {
-      if (msg) msg.textContent = "プリセットデータが見つかりません。";
+      if (msg) msg.textContent = "データが見つかりません。";
       return;
     }
 
-    $("roundMin").value = clampInt(item.roundMin, 0, 99, 3);
-    $("roundSec").value = clampInt(item.roundSec, 0, 59, 0);
-    $("restMin").value = clampInt(item.restMin, 0, 99, 1);
-    $("restSec").value = clampInt(item.restSec, 0, 59, 0);
-    $("rounds").value = clampInt(item.rounds, 1, 99, 3);
-    $("sets").value = clampInt(item.sets, 1, 50, 1);
-    $("setRestSec").value = clampInt(item.setRestSec, 0, 600, 60);
-    $("autoRest").value = item.autoRest === "off" ? "off" : "on";
-    $("mode").value = item.mode === "up" ? "up" : "down";
-    $("gong").value = ["classic", "electronic", "off"].includes(item.gong) ? item.gong : "classic";
-    $("voice").value = item.voice === "off" ? "off" : "on";
-    $("prepSec").value = clampInt(item.prepSec, 0, 60, 0);
-
-    if (item.builder && Array.isArray(item.builder.steps) && item.builder.steps.length > 0) {
-      $("workoutTitle").value = String(item.builder.title || name);
-      $("builderSets").value = clampInt(item.builder.sets, 1, 50, 1);
-      $("builderSetRest").value = clampInt(item.builder.setRestSec, 0, 600, 60);
-      renderBuilderSteps(item.builder.steps);
-    }
-
-    if (item.activeSource === "builder" && item.builder) {
-      workoutPlan = readWorkoutFromBuilder();
-      resetTimer(true);
-    } else {
-      resetTimer(false);
-    }
-
-    saveActiveSettings();
+    applyConfigObject(item, name, `user:${name}`);
     if (msg) msg.textContent = `「${name}」を読み込みました。`;
   }
 
@@ -827,6 +999,7 @@
     delete data[name];
     try {
       localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(data));
+      if (selectedQuickMenuId === `user:${name}`) selectedQuickMenuId = "";
       renderPresetOptions("");
       if (msg) msg.textContent = `「${name}」を削除しました。`;
     } catch {
@@ -839,7 +1012,9 @@
       const payload = {
         quick: readQuickSettings(),
         builder: readWorkoutFromBuilder(),
-        activeSource: workoutPlan.source
+        activeSource: workoutPlan.source,
+        workoutTitle: workoutPlan.title,
+        selectedQuickMenuId
       };
       localStorage.setItem(STORAGE_KEYS.ACTIVE_STATE, JSON.stringify(payload));
     } catch {
@@ -851,7 +1026,8 @@
     const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.ACTIVE_STATE), null);
     if (!saved || !saved.quick) {
       initDefaultBuilder();
-      resetTimer(false);
+      const defaultMenu = BUILTIN_QUICK_MENUS[0];
+      applyConfigObject(defaultMenu.config, defaultMenu.label, defaultMenu.id);
       return;
     }
 
@@ -867,7 +1043,8 @@
     $("mode").value = q.mode === "up" ? "up" : "down";
     $("gong").value = ["classic", "electronic", "off"].includes(q.gong) ? q.gong : "classic";
     $("voice").value = q.voice === "off" ? "off" : "on";
-    $("prepSec").value = clampInt(q.prepSec, 0, 60, 0);
+    $("prepSec").value = clampInt(q.prepSec, 0, 60, 3);
+    selectedQuickMenuId = typeof saved.selectedQuickMenuId === "string" ? saved.selectedQuickMenuId : "";
 
     if (saved.builder && Array.isArray(saved.builder.steps) && saved.builder.steps.length > 0) {
       $("workoutTitle").value = String(saved.builder.title || "カスタムメニュー");
@@ -882,10 +1059,15 @@
       workoutPlan = readWorkoutFromBuilder();
       resetTimer(true);
     } else {
-      resetTimer(false);
+      const rebuilt = buildSequenceFromQuick(readQuickSettings(), saved.workoutTitle || "");
+      workoutPlan = rebuilt;
+      resetTimer(true);
     }
   }
 
+  // =========================================================
+  // 練習履歴管理
+  // =========================================================
   function getHistoryList() {
     const raw = safeJsonParse(localStorage.getItem(STORAGE_KEYS.HISTORY), []);
     return Array.isArray(raw) ? raw : [];
@@ -941,6 +1123,9 @@
     }).join("");
   }
 
+  // =========================================================
+  // 誤操作防止ロック
+  // =========================================================
   let isLocked = false;
 
   function setLockState(locked) {
@@ -957,6 +1142,9 @@
     }
   }
 
+  // =========================================================
+  // イベントリスナー登録
+  // =========================================================
   function bindEvents() {
     $("start").addEventListener("click", () => {
       if (!isLocked) startTimer();
@@ -974,6 +1162,12 @@
       if (!isLocked) resetTimer(true);
     });
 
+    $("togglePanelsBtn").addEventListener("click", () => {
+      if (isLocked) return;
+      forceShowSetupDuringRun = !forceShowSetupDuringRun;
+      updateFocusLayout();
+    });
+
     $("lockBtn").addEventListener("click", () => setLockState(!isLocked));
     $("unlockBtn").addEventListener("click", () => setLockState(false));
     $("fullscreen").addEventListener("click", () => {
@@ -981,6 +1175,27 @@
         document.documentElement.requestFullscreen?.().catch(() => {});
       } else {
         document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // ワンタップ定番メニューバーのクリック処理
+    $("quickPresetsBar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".quick-preset-chip");
+      if (!chip || isLocked) return;
+      const chipId = chip.dataset.chipId || "";
+
+      if (chipId.startsWith("user:")) {
+        const name = chipId.slice(5);
+        const saved = getAllPresets();
+        if (saved[name]) {
+          applyConfigObject(saved[name], name, chipId);
+          $("presetSelect").value = name;
+        }
+      } else {
+        const builtin = BUILTIN_QUICK_MENUS.find((b) => b.id === chipId);
+        if (builtin) {
+          applyConfigObject(builtin.config, builtin.label, builtin.id);
+        }
       }
     });
 
@@ -993,16 +1208,19 @@
     });
 
     $("apply").addEventListener("click", () => {
+      selectedQuickMenuId = "";
       resetTimer(false);
       saveActiveSettings();
+      renderQuickLaunchBar();
       $("settingsMsg").textContent = "基本設定をタイマーに反映しました。";
     });
 
     $("testSound").addEventListener("click", () => {
       ensureAudioContext();
       playGong("gong");
+      triggerScreenFlash(2);
       speakText("音声テスト、正常です", `test-${Date.now()}`);
-      $("settingsMsg").textContent = "ゴングと音声をテスト再生しました。";
+      $("settingsMsg").textContent = "ゴング・音声・画面フラッシュをテストしました。";
     });
 
     $("mode").addEventListener("change", () => {
@@ -1068,9 +1286,11 @@
     });
 
     $("applyBuilder").addEventListener("click", () => {
+      selectedQuickMenuId = "";
       workoutPlan = readWorkoutFromBuilder();
       resetTimer(true);
       saveActiveSettings();
+      renderQuickLaunchBar();
       $("builderMsg").textContent = `「${workoutPlan.title}」をタイマーに反映しました。`;
     });
 
