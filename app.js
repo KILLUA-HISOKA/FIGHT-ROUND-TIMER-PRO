@@ -964,6 +964,7 @@
       resetTimer(true);
     }
 
+    refreshCombinedTimeControls();
     saveActiveSettings();
     renderQuickLaunchBar();
   }
@@ -1143,6 +1144,7 @@
       workoutPlan = rebuilt;
       resetTimer(true);
     }
+    refreshCombinedTimeControls();
   }
 
   // =========================================================
@@ -1253,10 +1255,174 @@
   }
 
   function setupTimeWheels() {
-    document.querySelectorAll("#roundMin, #restMin, .step-min").forEach(el => addTimeWheel(el, 99));
-    document.querySelectorAll("#roundSec, #restSec, .step-sec").forEach(el => addTimeWheel(el, 59));
+    // 基本設定の時間欄は統合コントロールに置き換えるため、ここでは対象外。
+    document.querySelectorAll(".step-min").forEach(el => addTimeWheel(el, 99));
+    document.querySelectorAll(".step-sec").forEach(el => addTimeWheel(el, 59));
     document.querySelectorAll("#prepSec").forEach(el => addTimeWheel(el, 60));
-    document.querySelectorAll("#setRestSec, #builderSetRest").forEach(el => addTimeWheel(el, 600));
+    document.querySelectorAll("#builderSetRest").forEach(el => addTimeWheel(el, 600));
+  }
+
+  // 基本設定：1つの時間欄に「直接入力」と「ダイヤル」を統合
+  function setupCombinedTimeControls() {
+    const makeControl = (label, readSeconds, writeSeconds, maxSeconds) => {
+      if (!label || label.querySelector(".combined-time-control")) return;
+      const sourceInputs = Array.from(label.querySelectorAll('input[type="number"]'));
+      if (!sourceInputs.length) return;
+      sourceInputs.forEach(input => { input.classList.add("time-source-hidden"); input.tabIndex = -1; input.setAttribute("aria-hidden", "true"); });
+
+      const wrap = document.createElement("div");
+      wrap.className = "combined-time-control";
+      const direct = document.createElement("input");
+      direct.type = "text";
+      direct.inputMode = "numeric";
+      direct.autocomplete = "off";
+      direct.className = "combined-time-direct";
+      direct.setAttribute("aria-label", `${label.childNodes[0]?.textContent?.trim() || "時間"} 直接入力（分:秒）`);
+      direct.placeholder = "00:00";
+      const switchBtn = document.createElement("button");
+      switchBtn.type = "button";
+      switchBtn.className = "combined-time-switch";
+      switchBtn.setAttribute("aria-label", "ダイヤル式で時間を設定");
+      switchBtn.title = "ダイヤル式で時間を設定";
+      const arrowUp = document.createElement("span");
+      arrowUp.className = "combined-time-arrow-up";
+      arrowUp.textContent = "▲";
+      const arrowDown = document.createElement("span");
+      arrowDown.className = "combined-time-arrow-down";
+      arrowDown.textContent = "▼";
+      switchBtn.append(arrowUp, arrowDown);
+      const dial = document.createElement("div");
+      dial.className = "combined-time-dial hidden";
+      const minSelect = document.createElement("select");
+      const secSelect = document.createElement("select");
+      minSelect.setAttribute("aria-label", "分");
+      secSelect.setAttribute("aria-label", "秒");
+      const maxMin = Math.floor(maxSeconds / 60);
+      for (let n = 0; n <= maxMin; n++) {
+        const option = document.createElement("option"); option.value = String(n); option.textContent = `${String(n).padStart(2, "0")} 分`; minSelect.appendChild(option);
+      }
+      for (let n = 0; n <= 59; n++) {
+        const option = document.createElement("option"); option.value = String(n); option.textContent = `${String(n).padStart(2, "0")} 秒`; secSelect.appendChild(option);
+      }
+      dial.append(minSelect, secSelect);
+      wrap.append(direct, switchBtn, dial);
+      label.appendChild(wrap);
+
+      const format = value => `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+      const clamp = value => Math.max(0, Math.min(maxSeconds, Math.round(Number(value) || 0)));
+      const syncUI = () => {
+        const total = clamp(readSeconds());
+        if (document.activeElement !== direct) direct.value = format(total);
+        minSelect.value = String(Math.floor(total / 60));
+        secSelect.value = String(total % 60);
+      };
+      const apply = value => { writeSeconds(clamp(value)); syncUI(); };
+      wrap._refreshTimeUI = syncUI;
+      direct.addEventListener("focus", () => { dial.classList.add("hidden"); switchBtn.classList.remove("is-active"); });
+      direct.addEventListener("change", () => {
+        const match = direct.value.trim().match(/^(\d{1,3})(?:[:：](\d{1,2}))?$/);
+        if (!match) { syncUI(); return; }
+        const minutes = Number(match[1]);
+        const seconds = Number(match[2] || 0);
+        if (seconds > 59) { syncUI(); return; }
+        apply(minutes * 60 + seconds);
+      });
+      direct.addEventListener("keydown", event => {
+        if (event.key === "Enter") { direct.blur(); }
+      });
+      switchBtn.addEventListener("click", () => {
+        const opening = dial.classList.contains("hidden");
+        dial.classList.toggle("hidden", !opening);
+        switchBtn.classList.toggle("is-active", opening);
+        if (opening) { direct.blur(); syncUI(); }
+      });
+      const onDialChange = () => apply(Number(minSelect.value) * 60 + Number(secSelect.value));
+      minSelect.addEventListener("change", onDialChange);
+      secSelect.addEventListener("change", onDialChange);
+      syncUI();
+    };
+
+    const pair = (labelSelector, minId, secId, max) => {
+      const min = $(minId), sec = $(secId);
+      const label = min?.closest("label");
+      if (!label || !min || !sec) return;
+      if (label.firstChild && label.firstChild.nodeType === Node.TEXT_NODE) label.firstChild.textContent = minId === "roundMin" ? "ラウンド時間" : "休憩時間";
+      makeControl(label, () => (Number(min.value) || 0) * 60 + (Number(sec.value) || 0), total => {
+        min.value = String(Math.floor(total / 60)); sec.value = String(total % 60);
+        min.dispatchEvent(new Event("input", { bubbles: true })); sec.dispatchEvent(new Event("input", { bubbles: true }));
+      }, max);
+    };
+    pair('#roundMin', 'roundMin', 'roundSec', 99 * 60 + 59);
+    pair('#restMin', 'restMin', 'restSec', 99 * 60 + 59);
+    const setRestLabel = $('setRestSec')?.closest('label');
+    const setRest = $('setRestSec');
+    if (setRestLabel && setRest) {
+      if (setRestLabel.firstChild && setRestLabel.firstChild.nodeType === Node.TEXT_NODE) setRestLabel.firstChild.textContent = "セット間休憩";
+      makeControl(setRestLabel, () => Number(setRest.value) || 0, total => {
+      setRest.value = String(total); setRest.dispatchEvent(new Event("input", { bubbles: true }));
+    }, 600);
+    }
+  }
+
+  function refreshCombinedTimeControls() {
+    document.querySelectorAll(".combined-time-control").forEach(control => control._refreshTimeUI?.());
+  }
+
+  // =========================================================
+  // 設定画面の一時編集スナップショット（キャンセル時に復元）
+  // =========================================================
+  let settingsSnapshot = null;
+  const QUICK_SETTING_IDS = [
+    "roundMin", "roundSec", "restMin", "restSec", "rounds", "sets", "setRestSec",
+    "autoRest", "mode", "gong", "roundEndSound", "gongWarningSeconds",
+    "screenFlashToggle", "voice", "prepSec", "workoutColor", "intervalColor", "prepColor"
+  ];
+
+  function captureSettingsSnapshot() {
+    const values = {};
+    QUICK_SETTING_IDS.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      values[id] = el.type === "checkbox" ? { checked: el.checked } : { value: el.value };
+    });
+    return values;
+  }
+
+  function restoreSettingsSnapshot(snapshot) {
+    if (!snapshot) return;
+    QUICK_SETTING_IDS.forEach((id) => {
+      const el = $(id);
+      const saved = snapshot[id];
+      if (!el || !saved) return;
+      if (el.type === "checkbox") el.checked = Boolean(saved.checked);
+      else el.value = String(saved.value ?? "");
+    });
+    applyPhaseColors({
+      workout: $("workoutColor")?.value,
+      interval: $("intervalColor")?.value,
+      prep: $("prepColor")?.value
+    }, true);
+    try {
+      localStorage.setItem(FLASH_SETTING_KEY, $("screenFlashToggle")?.checked ? "on" : "off");
+      localStorage.setItem(GONG_WARNING_KEY, String(getGongWarningSeconds()));
+    } catch {}
+    updateGongWarningLabel();
+    refreshCombinedTimeControls();
+    saveActiveSettings();
+    renderQuickLaunchBar();
+    renderTimerUI();
+  }
+
+  function closeSettingsScreen() {
+    document.body.classList.remove("portrait-settings-open");
+    forceShowSetupDuringRun = false;
+    const button = $("togglePanelsBtn");
+    if (button) {
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", "設定を開く");
+    }
+    settingsSnapshot = null;
+    updateFocusLayout();
   }
 
   // イベントリスナー登録
@@ -1302,12 +1468,27 @@
 
     $("togglePanelsBtn").addEventListener("click", () => {
       if (isLocked) return;
-      const opened = document.body.classList.toggle("portrait-settings-open");
+      const opened = !document.body.classList.contains("portrait-settings-open");
+      if (opened) settingsSnapshot = captureSettingsSnapshot();
+      document.body.classList.toggle("portrait-settings-open", opened);
       forceShowSetupDuringRun = opened;
       const button = $("togglePanelsBtn");
       button.setAttribute("aria-expanded", opened ? "true" : "false");
       button.setAttribute("aria-label", opened ? "設定を閉じる" : "設定を開く");
+      if (!opened) settingsSnapshot = null;
       updateFocusLayout();
+    });
+
+    $("settingsBackBtn")?.addEventListener("click", () => {
+      if (isLocked) return;
+      restoreSettingsSnapshot(settingsSnapshot);
+      closeSettingsScreen();
+    });
+
+    $("cancelSettings")?.addEventListener("click", () => {
+      if (isLocked) return;
+      restoreSettingsSnapshot(settingsSnapshot);
+      closeSettingsScreen();
     });
 
     $("lockBtn").addEventListener("click", () => setLockState(!isLocked));
@@ -1354,7 +1535,8 @@
       resetTimer(false);
       saveActiveSettings();
       renderQuickLaunchBar();
-      $("settingsMsg").textContent = "基本設定をタイマーに反映しました。";
+      settingsSnapshot = captureSettingsSnapshot();
+      $("settingsMsg").textContent = "設定を保存しました。";
     });
 
     $("testSound").addEventListener("click", () => {
@@ -1373,10 +1555,12 @@
     $("addRoundStep").addEventListener("click", () => {
       $("builderList").appendChild(createBuilderStepElement({ type: "round", name: "ラウンド練習", min: 3, sec: 0 }));
       setupTimeWheels();
+      setupCombinedTimeControls();
     });
     $("addRestStep").addEventListener("click", () => {
       $("builderList").appendChild(createBuilderStepElement({ type: "rest", name: "休憩", min: 1, sec: 0 }));
       setupTimeWheels();
+      setupCombinedTimeControls();
     });
 
     $("builderList").addEventListener("change", (e) => {
@@ -1405,7 +1589,6 @@
         const sec = row.querySelector(".step-sec")?.value || 0;
         const clone = createBuilderStepElement({ type, name: `${name} (複製)`, min, sec });
         row.after(clone);
-        setupTimeWheels();
       } else if (btn.classList.contains("step-del")) {
         if (list.children.length > 1) {
           row.remove();
@@ -1501,8 +1684,10 @@
     restorePhaseColors();
     restoreAudioVisualPreferences();
     setupTimeWheels();
+      setupCombinedTimeControls();
     bindEvents();
     restoreActiveSettings();
+    refreshCombinedTimeControls();
     renderPresetOptions();
     renderHistoryUI();
     setupAutoUpdateServiceWorker();

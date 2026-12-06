@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.4.9">
+  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.5.4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
@@ -12,7 +12,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
-  <title>FIGHT ROUND TIMER PRO | Ver.4.9</title>
+  <title>FIGHT ROUND TIMER PRO | Ver.5.4</title>
 </head>
 <body data-phase="ready">
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
       <span class="mark">R</span>
       <div>
         <strong>FIGHT ROUND TIMER PRO</strong>
-        <small>Ver.4.9 · LAYOUT REPAIR</small>
+        <small>Ver.5.4 · LANDSCAPE SETTINGS</small>
       </div>
     </div>
     <div class="header-actions">
@@ -81,6 +81,10 @@
 
     <!-- 設定・編集エリア（スタートすると自動で隠れる） -->
     <div id="setupPanels" class="setup-area">
+      <div class="settings-toolbar" aria-label="設定画面ヘッダー">
+        <button id="settingsBackBtn" type="button" class="settings-back-btn" aria-label="タイマー画面に戻る">‹</button>
+        <h1>設定</h1>
+      </div>
       <nav class="tabs" aria-label="機能切り替え">
         <button type="button" class="tab-btn active" data-tab="quick">基本設定</button>
         <button type="button" class="tab-btn" data-tab="builder">メニュー作成</button>
@@ -90,87 +94,113 @@
 
       <!-- 1. 基本タイマー設定 -->
       <section class="panel-card tab-panel active" id="tab-quick">
-        <div class="panel-head">
-          <h2>基本タイマー設定</h2>
-          <span class="badge-sub">シンプル構成</span>
+        <div class="settings-columns">
+          <section class="settings-group round-settings" aria-label="ラウンド設定">
+            <h3><span class="settings-group-icon">🥊</span>ラウンド設定</h3>
+            <div class="settings-group-fields">
+              <label class="settings-field">ラウンド時間
+                <input id="roundMin" type="number" min="0" max="99" value="3">
+                <input id="roundSec" type="number" min="0" max="59" value="0">
+              </label>
+              <label class="settings-field">休憩時間
+                <input id="restMin" type="number" min="0" max="99" value="1">
+                <input id="restSec" type="number" min="0" max="59" value="0">
+              </label>
+              <label class="settings-field">ラウンド数
+                <input id="rounds" type="number" min="1" max="99" value="3">
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-group set-settings" aria-label="セット設定">
+            <h3><span class="settings-group-icon">▰</span>セット設定</h3>
+            <div class="settings-group-fields">
+              <label class="settings-field">セット数
+                <input id="sets" type="number" min="1" max="50" value="1">
+              </label>
+              <label class="settings-field">セット間休憩
+                <input id="setRestSec" type="number" min="0" max="600" value="60">
+              </label>
+              <label class="settings-field">自動休憩
+                <select id="autoRest">
+                  <option value="on">ON（ラウンド後に自動休憩）</option>
+                  <option value="off">OFF（休憩なしで連続）</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-group sound-settings" aria-label="サウンド・表示設定">
+            <h3><span class="settings-group-icon">🔊</span>サウンド・表示設定</h3>
+            <div class="settings-group-fields sound-fields">
+              <label class="settings-field">表示モード
+                <select id="mode">
+                  <option value="down">カウントダウン</option>
+                  <option value="up">カウントアップ</option>
+                </select>
+              </label>
+              <label class="settings-field">ゴング音
+                <select id="gong">
+                  <option value="classic">ゴング風</option>
+                  <option value="electronic">電子音</option>
+                  <option value="off">消音（画面点滅のみ）</option>
+                </select>
+              </label>
+              <label class="settings-field">ラウンド終了音
+                <select id="roundEndSound">
+                  <option value="classic">ゴング風</option>
+                  <option value="electronic">電子音</option>
+                  <option value="double">電子音（2回）</option>
+                  <option value="off">消音</option>
+                </select>
+              </label>
+              <label class="settings-field setting-wide">終了前ゴング <span id="gongWarningValue" class="setting-value">10秒前</span>
+                <input id="gongWarningSeconds" type="range" min="1" max="60" step="1" value="10">
+                <small>各ステップの終了前にゴングを鳴らします</small>
+              </label>
+              <label class="settings-field flash-setting setting-wide">
+                <span>画面フラッシュ</span>
+                <span class="flash-toggle-line"><input id="screenFlashToggle" type="checkbox" checked><strong>ON</strong><small>切替時・残り時間の点滅通知</small></span>
+              </label>
+              <label class="settings-field">音声カウントダウン
+                <select id="voice">
+                  <option value="on">日本語音声 ON</option>
+                  <option value="off">OFF</option>
+                </select>
+              </label>
+              <label class="settings-field">準備カウント
+                <select id="prepSec">
+                  <option value="0">なし（即スタート）</option>
+                  <option value="3" selected>3秒</option>
+                  <option value="5">5秒</option>
+                  <option value="10">10秒</option>
+                </select>
+              </label>
+            </div>
+            <div class="color-customizer" aria-label="画面カラー設定">
+              <div class="panel-head color-head">
+                <h3>🎨 画面カラーのカスタマイズ</h3>
+                <span class="badge-sub">好きな色を選べます</span>
+              </div>
+              <div class="color-picker-grid">
+                <label class="color-choice"><span>ワークアウト（ラウンド）</span><input id="workoutColor" type="color" value="#d7ff00"><small>ラウンド中の背景色</small></label>
+                <label class="color-choice"><span>インターバル（休憩）</span><input id="intervalColor" type="color" value="#00e5ff"><small>休憩中の背景色</small></label>
+                <label class="color-choice"><span>開始前（準備）</span><input id="prepColor" type="color" value="#ffb000"><small>準備中の背景色</small></label>
+              </div>
+              <div class="row color-actions">
+                <button id="resetColors" type="button" class="ghost">初期カラーに戻す</button>
+                <span id="colorSettingsMsg" class="status-msg" aria-live="polite">色を選ぶとすぐ反映・自動保存されます</span>
+              </div>
+            </div>
+            <div class="settings-sound-test">
+              <button id="testSound" type="button" class="ghost">音声・ゴング・点滅テスト</button>
+              <span id="settingsMsg" class="status-msg" aria-live="polite"></span>
+            </div>
+          </section>
         </div>
-        <div class="grid">
-          <label>ラウンド時間（分）<input id="roundMin" type="number" min="0" max="99" value="3"></label>
-          <label>ラウンド時間（秒）<input id="roundSec" type="number" min="0" max="59" value="0"></label>
-          <label>休憩時間（分）<input id="restMin" type="number" min="0" max="99" value="1"></label>
-          <label>休憩時間（秒）<input id="restSec" type="number" min="0" max="59" value="0"></label>
-          <label>ラウンド数<input id="rounds" type="number" min="1" max="99" value="3"></label>
-          <label>セット数<input id="sets" type="number" min="1" max="50" value="1"></label>
-          <label>セット間休憩（秒）<input id="setRestSec" type="number" min="0" max="600" value="60"></label>
-          <label>自動休憩
-            <select id="autoRest">
-              <option value="on">ON（ラウンド後に自動休憩）</option>
-              <option value="off">OFF（休憩なしで連続）</option>
-            </select>
-          </label>
-          <label>表示モード
-            <select id="mode">
-              <option value="down">カウントダウン</option>
-              <option value="up">カウントアップ</option>
-            </select>
-          </label>
-          <label>ゴング音（開始・切替）
-            <select id="gong">
-              <option value="classic">ゴング風</option>
-              <option value="electronic">電子音</option>
-              <option value="off">消音（画面点滅のみ）</option>
-            </select>
-          </label>
-          <label>ラウンド終了音
-            <select id="roundEndSound">
-              <option value="classic">ゴング風</option>
-              <option value="electronic">電子音</option>
-              <option value="double">電子音（2回）</option>
-              <option value="off">消音</option>
-            </select>
-          </label>
-          <label class="setting-wide">終了前ゴング（残り何秒で鳴らすか） <span id="gongWarningValue" class="setting-value">10秒前</span>
-            <input id="gongWarningSeconds" type="range" min="1" max="60" step="1" value="10">
-            <small>各ステップの終了前にゴングを鳴らします</small>
-          </label>
-          <label class="setting-wide flash-setting">
-            <span>再生時の画面フラッシュ</span>
-            <span class="flash-toggle-line"><input id="screenFlashToggle" type="checkbox" checked><strong>ON</strong><small>切替時・残り時間の点滅通知</small></span>
-          </label>
-          <label>音声カウントダウン
-            <select id="voice">
-              <option value="on">日本語音声 ON</option>
-              <option value="off">OFF</option>
-            </select>
-          </label>
-          <label>準備カウント（秒）
-            <select id="prepSec">
-              <option value="0">なし（即スタート）</option>
-              <option value="3" selected>3秒</option>
-              <option value="5">5秒</option>
-              <option value="10">10秒</option>
-            </select>
-          </label>
-        </div>
-        <div class="color-customizer" aria-label="画面カラー設定">
-          <div class="panel-head color-head">
-            <h3>画面カラーをカスタマイズ</h3>
-            <span class="badge-sub">好きな色を選べます</span>
-          </div>
-          <div class="color-picker-grid">
-            <label class="color-choice"><span>ワークアウト中</span><input id="workoutColor" type="color" value="#d7ff00"><small>ラウンド中の背景色</small></label>
-            <label class="color-choice"><span>インターバル中</span><input id="intervalColor" type="color" value="#00e5ff"><small>休憩中の背景色</small></label>
-            <label class="color-choice"><span>開始前カウント</span><input id="prepColor" type="color" value="#ffb000"><small>準備中の背景色</small></label>
-          </div>
-          <div class="row color-actions">
-            <button id="resetColors" type="button" class="ghost">初期カラーに戻す</button>
-            <span id="colorSettingsMsg" class="status-msg" aria-live="polite">色を選ぶとすぐ反映・自動保存されます</span>
-          </div>
-        </div>
-        <div class="row">
-          <button id="apply" type="button" class="primary-sm">基本設定を反映</button>
-          <button id="testSound" type="button" class="ghost">音声・ゴング・点滅テスト</button>
-          <span id="settingsMsg" class="status-msg" aria-live="polite"></span>
+        <div class="settings-action-bar">
+          <button id="cancelSettings" type="button" class="settings-cancel-btn">キャンセル</button>
+          <button id="apply" type="button" class="settings-save-btn">保存</button>
         </div>
       </section>
 
@@ -244,7 +274,7 @@
     </div>
   </main>
 
-  <footer>FIGHT ROUND TIMER PRO <span>Ver.4.9</span></footer>
+  <footer>FIGHT ROUND TIMER PRO <span>Ver.5.4</span></footer>
   <script src="./app.js"></script>
 </body>
 </html>
