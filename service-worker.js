@@ -1,5 +1,5 @@
-/* FIGHT ROUND TIMER PRO - cache migration worker Ver.5.9.3 */
-const CACHE_NAME = "fight-round-timer-v5.9.3-portrait-square-control";
+/* FIGHT ROUND TIMER PRO - cache migration worker Ver.5.9.4 */
+const CACHE_NAME = "fight-round-timer-v5.9.4-portrait-footer-grid";
 const CORE_ASSETS = [
   "./", "./index.html", "./style.css", "./app.js",
   "./manifest.json", "./manifest.webmanifest",
