@@ -1193,12 +1193,6 @@
     $("pause").addEventListener("click", () => {
       if (!isLocked) pauseTimer();
     });
-    $("plus10").addEventListener("click", () => {
-      if (!isLocked) extendTenSeconds();
-    });
-    $("skipStep").addEventListener("click", () => {
-      if (!isLocked) skipCurrentStep();
-    });
     $("reset").addEventListener("click", () => {
       if (!isLocked) resetTimer(true);
     });

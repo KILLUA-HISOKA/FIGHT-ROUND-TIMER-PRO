@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.3.6">
+  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.3.7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
@@ -12,7 +12,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
-  <title>FIGHT ROUND TIMER PRO | Ver.3.6</title>
+  <title>FIGHT ROUND TIMER PRO | Ver.3.7</title>
 </head>
 <body data-phase="ready">
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
       <span class="mark">R</span>
       <div>
         <strong>FIGHT ROUND TIMER PRO</strong>
-        <small>VER.3.6 · CUSTOM NEON COLORS</small>
+        <small>VER.3.7 · ICON CONTROLS</small>
       </div>
     </div>
     <div class="header-actions">
@@ -55,12 +55,16 @@
         <div id="progress"></div>
       </div>
 
-      <div class="controls">
-        <button id="start" type="button" class="primary">スタート</button>
-        <button id="pause" type="button" disabled>一時停止</button>
-        <button id="plus10" type="button" class="accent-outline">+10秒</button>
-        <button id="skipStep" type="button" class="ghost">次へスキップ</button>
-        <button id="reset" type="button">リセット</button>
+      <div class="controls icon-controls" aria-label="タイマー操作">
+        <button id="start" type="button" class="control-icon control-play" aria-label="再生・練習開始" title="再生・練習開始">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>再生</span>
+        </button>
+        <button id="pause" type="button" class="control-icon control-pause" aria-label="一時停止" title="一時停止" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg><span>一時停止</span>
+        </button>
+        <button id="reset" type="button" class="control-icon control-reset" aria-label="リセット" title="リセット">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H2.8L7 4.8 11.2 9H8.1A4.5 4.5 0 1 0 12 7.5z"/></svg><span>リセット</span>
+        </button>
       </div>
     </section>
 

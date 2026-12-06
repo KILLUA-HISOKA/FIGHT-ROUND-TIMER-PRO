@@ -1012,3 +1012,39 @@ button.primary:hover:not(:disabled), button.primary-sm:hover:not(:disabled), #st
 .color-choice small { color: #687386; font-size: .78rem; }
 .color-actions { margin-top: 12px; }
 @media (max-width: 600px) { .color-picker-grid { grid-template-columns: 1fr; } .color-choice { display: grid; grid-template-columns: 1fr 76px; align-items: center; } .color-choice input[type="color"] { grid-column: 2; grid-row: 1 / span 2; } .color-choice small { grid-column: 1; } }
+
+
+/* Ver.3.7: large, touch-friendly icon controls */
+.icon-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: min(100%, 560px);
+  margin: 18px auto 4px;
+}
+.icon-controls .control-icon {
+  min-height: 82px;
+  padding: 10px 8px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.icon-controls .control-icon:active:not(:disabled) { transform: scale(.96); }
+.icon-controls .control-icon svg { width: 30px; height: 30px; fill: currentColor; }
+.icon-controls .control-icon span { font-size: 13px; line-height: 1.2; }
+.icon-controls .control-play { background: #16a34a; color: #fff; border-color: #16a34a; }
+.icon-controls .control-pause { background: #e99a18; color: #fff; border-color: #e99a18; }
+.icon-controls .control-reset { background: #e53945; color: #fff; border-color: #e53945; }
+.icon-controls .control-icon:disabled { opacity: .42; cursor: not-allowed; }
+@media (max-width: 520px) {
+  .icon-controls { gap: 9px; }
+  .icon-controls .control-icon { min-height: 76px; border-radius: 15px; }
+  .icon-controls .control-icon svg { width: 28px; height: 28px; }
+  .icon-controls .control-icon span { font-size: 12px; }
+}
