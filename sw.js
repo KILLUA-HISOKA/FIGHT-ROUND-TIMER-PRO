@@ -1,5 +1,5 @@
-/* FIGHT ROUND TIMER PRO - Ver.5.9.24 - enlarge phase label */
-const CACHE_NAME = "fight-round-timer-v5.9.24";
+/* FIGHT ROUND TIMER PRO - Ver.5.9.25 - enlarge phase label */
+const CACHE_NAME = "fight-round-timer-v5.9.25";
 const CORE_ASSETS = ["./","./index.html","./style.css","./app.js","./manifest.json","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);await c.addAll(CORE_ASSETS);await self.skipWaiting();})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})()));
