@@ -3755,3 +3755,12 @@ html body #pause.control-pause svg path {
   fill: #ffe600 !important;
   color: #ffe600 !important;
 }
+
+
+/* Ver.5.9.21 — slightly enlarge the phase label (READY / PREP / ROUND / REST) */
+html body:not(.portrait-settings-open) .timer-card > .status-row .status {
+  font-size: clamp(23px, 5.8vw, 34px) !important;
+}
+html body.is-focus-mode .status-row .status {
+  font-size: clamp(22px, 3.8vh, 36px) !important;
+}
