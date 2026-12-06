@@ -3773,3 +3773,8 @@ html body:not(.portrait-settings-open) .timer-card > .status-row .status {
 html body.is-focus-mode .status-row .status {
   font-size: clamp(25px, 4.2vh, 40px) !important;
 }
+
+
+/* Ver.5.9.23 — round-end sound uses the shared ▲▼ dial selector */
+.select-dial-control .combined-time-direct { text-align:left; cursor:default; }
+.select-dial-control .combined-time-dial select { width:100%; min-width:0; }
