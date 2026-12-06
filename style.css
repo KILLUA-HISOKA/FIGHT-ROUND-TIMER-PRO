@@ -2171,3 +2171,189 @@ body.is-focus-mode .timer-overlay-controls .control-pause { right:calc(18px + cl
   .tabs { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
   .round, .next-preview { font-size:clamp(14px,3.7vw,21px) !important; }
 }
+
+/* =========================================================
+   Ver.4.9 layout repair — one final responsive layout layer
+   Keeps the Ver.4.7 information hierarchy and Ver.4.8 dark/neon look.
+   ========================================================= */
+:root {
+  --ui-ink:#101114;
+  --ui-panel:#17191f;
+  --ui-yellow:#fff000;
+  --ui-white:#fff;
+  --phase-bg:var(--neon-workout,#d7ff00);
+}
+html, body { width:100%; min-height:100%; overflow-x:hidden; }
+body {
+  margin:0 !important;
+  color:#111 !important;
+  background:var(--phase-bg) !important;
+  transition:background-color .2s ease;
+}
+body[data-phase="round"] { --phase-bg:var(--neon-workout,#d7ff00); }
+body[data-phase="rest"] { --phase-bg:var(--neon-rest,#00e5ff); }
+body[data-phase="prep"] { --phase-bg:var(--neon-prep,#ffb000); }
+body[data-phase="paused"] { --phase-bg:#dce7f5; }
+body[data-phase="ready"], body[data-phase="finish"] { --phase-bg:#f3f5f8; }
+
+/* timer surface */
+body.is-focus-mode main#appMain {
+  display:block !important;
+  width:100% !important; max-width:none !important;
+  min-height:100svh !important; height:100svh !important;
+  margin:0 !important;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px) !important;
+}
+body.is-focus-mode .timer-card {
+  display:grid !important;
+  width:100% !important; height:100% !important;
+  min-height:0 !important; max-height:none !important;
+  margin:0 !important; padding:0 !important;
+  overflow:visible !important;
+  border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  grid-template-rows:clamp(48px,9vh,76px) minmax(0,1fr) auto 4px !important;
+  gap:8px 10px !important;
+}
+body.is-focus-mode .status-row { grid-column:1 / -1 !important; grid-row:1 !important; min-height:0 !important; margin:0 !important; }
+body.is-focus-mode .status-row .status {
+  min-width:0 !important; max-width:65vw; padding:7px 22px !important;
+  background:#111318 !important; color:var(--ui-yellow) !important;
+  font-size:clamp(18px,3.2vh,32px) !important;
+}
+body.is-focus-mode .total-rem-badge, body.is-focus-mode .wake-badge, body.is-focus-mode .step-title { display:none !important; }
+body.is-focus-mode .timer-display-wrap {
+  grid-column:1 / -1 !important; grid-row:2 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  min-width:0 !important; min-height:0 !important; height:100% !important;
+  overflow:visible !important; background:transparent !important;
+}
+body.is-focus-mode .clock {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  width:100% !important; height:100% !important; min-height:0 !important;
+  margin:0 !important; padding:0 !important;
+  color:#08090c !important; text-shadow:none !important;
+  font-size:clamp(84px, min(25vw, 48vh), 360px) !important;
+  line-height:.92 !important; letter-spacing:-.065em !important;
+  white-space:nowrap !important; font-weight:1000 !important;
+}
+body.is-focus-mode .round,
+body.is-focus-mode .next-preview {
+  display:flex !important; visibility:visible !important; opacity:1 !important;
+  grid-row:3 !important; min-width:0 !important; min-height:clamp(54px,9vh,84px) !important;
+  margin:0 !important; padding:8px clamp(8px,1.5vw,20px) !important;
+  align-items:center !important; justify-content:center !important;
+  border:2px solid #101114 !important; border-radius:18px !important;
+  font-size:clamp(13px,2.6vw,28px) !important; font-weight:950 !important;
+  line-height:1.12 !important; letter-spacing:0 !important;
+  white-space:normal !important; overflow-wrap:anywhere !important;
+  writing-mode:horizontal-tb !important; text-align:center !important;
+  text-shadow:none !important; box-shadow:none !important;
+}
+body.is-focus-mode .round { grid-column:1 !important; background:#17191f !important; color:#fff000 !important; }
+body.is-focus-mode .next-preview { grid-column:2 !important; background:#d7ff00 !important; color:#101114 !important; }
+body.is-focus-mode .next-preview[data-next-phase="round"] { background:var(--neon-workout,#d7ff00) !important; color:#101114 !important; }
+body.is-focus-mode .next-preview[data-next-phase="rest"] { background:var(--neon-rest,#00e5ff) !important; color:#101114 !important; }
+body.is-focus-mode .next-preview[data-next-phase="prep"] { background:var(--neon-prep,#ffb000) !important; color:#101114 !important; }
+body.is-focus-mode .next-preview[data-next-phase="finish"] { background:#17191f !important; color:#fff !important; }
+body.is-focus-mode .progress { grid-column:1 / -1 !important; grid-row:4 !important; height:4px !important; margin:0 !important; }
+
+/* floating controls: gear left, play/pause near top centre, reset right */
+body.is-focus-mode > header { position:static !important; height:0 !important; min-height:0 !important; padding:0 !important; border:0 !important; background:transparent !important; }
+body.is-focus-mode > header .brand, body.is-focus-mode > header #lockBtn, body.is-focus-mode > header #fullscreen { display:none !important; }
+body.is-focus-mode > header .header-actions { position:static !important; }
+body.is-focus-mode > header #togglePanelsBtn {
+  display:grid !important; place-items:center !important;
+  position:fixed !important; z-index:120 !important;
+  top:calc(env(safe-area-inset-top) + 12px) !important; left:14px !important;
+  width:clamp(52px,8vh,76px) !important; height:clamp(52px,8vh,76px) !important;
+  min-height:0 !important; padding:0 !important; border-radius:50% !important;
+  background:#111318 !important; color:#fff000 !important; border:3px solid #fff000 !important;
+  font-size:clamp(25px,4vh,38px) !important;
+}
+body.is-focus-mode .timer-overlay-controls {
+  position:static !important; display:block !important; width:0 !important; height:0 !important;
+  margin:0 !important; padding:0 !important; pointer-events:none !important;
+}
+body.is-focus-mode .timer-overlay-controls .control-icon {
+  position:fixed !important; z-index:110 !important;
+  top:calc(env(safe-area-inset-top) + 12px) !important; bottom:auto !important;
+  width:clamp(52px,8vh,76px) !important; height:clamp(52px,8vh,76px) !important;
+  min-height:0 !important; margin:0 !important; padding:10px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  border:2px solid #454955 !important; border-radius:50% !important;
+  background:#111318 !important; color:#fff000 !important;
+  pointer-events:auto !important; box-shadow:0 4px 12px rgba(0,0,0,.24) !important;
+}
+body.is-focus-mode .timer-overlay-controls .control-reset { right:14px !important; left:auto !important; }
+body.is-focus-mode .timer-overlay-controls .control-play,
+body.is-focus-mode .timer-overlay-controls .control-pause { right:calc(14px + clamp(60px,9vh,84px)) !important; left:auto !important; }
+body.is-focus-mode .timer-overlay-controls .control-icon svg { width:72% !important; height:72% !important; fill:currentColor !important; }
+body.is-focus-mode .timer-overlay-controls .control-icon span { display:none !important; }
+body.is-focus-mode .timer-overlay-controls .is-hidden-control { display:none !important; }
+
+/* settings are in normal document flow; tabs never cover form fields */
+body.portrait-settings-open { background:#f3f5f8 !important; color:#202633 !important; }
+body.portrait-settings-open main#appMain {
+  display:block !important; height:auto !important; min-height:100svh !important;
+  margin:0 !important; padding:calc(env(safe-area-inset-top) + 8px) 12px 28px !important;
+}
+body.portrait-settings-open .timer-card { display:none !important; }
+body.portrait-settings-open #setupPanels { display:block !important; margin:0 !important; padding:0 !important; }
+body.portrait-settings-open .tabs {
+  position:sticky !important; top:calc(env(safe-area-inset-top) + 4px) !important;
+  bottom:auto !important; z-index:50 !important;
+  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:8px !important; margin:0 0 12px !important; padding:8px !important;
+  background:#f3f5f8 !important; border:1px solid #dce1e8 !important; border-radius:16px !important;
+}
+body.portrait-settings-open .tab-btn {
+  min-width:0 !important; min-height:54px !important; padding:8px 5px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  text-align:center !important; white-space:normal !important; writing-mode:horizontal-tb !important;
+  font-size:clamp(12px,3.2vw,16px) !important; line-height:1.2 !important;
+  background:#222630 !important; color:#fff !important; border-radius:14px !important;
+}
+body.portrait-settings-open .tab-btn.active { background:#ffe600 !important; color:#111 !important; }
+body.portrait-settings-open .panel-card {
+  display:block !important; margin:0 0 14px !important; padding:16px !important;
+  background:#17191f !important; color:#f5f6f8 !important; border:1px solid #383c47 !important;
+}
+body.portrait-settings-open .panel-card label,
+body.portrait-settings-open .panel-head h2,
+body.portrait-settings-open .panel-head h3 { color:#f5f6f8 !important; }
+body.portrait-settings-open .panel-card input:not([type="color"]):not([type="checkbox"]):not([type="range"]),
+body.portrait-settings-open .panel-card select,
+body.portrait-settings-open .panel-card textarea { background:#101217 !important; color:#fff !important; }
+body.portrait-settings-open .color-customizer { background:#20232c !important; }
+body.portrait-settings-open .color-picker-grid { display:flex !important; flex-direction:column !important; gap:10px !important; }
+body.portrait-settings-open .color-choice {
+  display:grid !important; grid-template-columns:minmax(0,1fr) 86px !important;
+  grid-template-rows:auto auto !important; align-items:center !important;
+  width:100% !important; writing-mode:horizontal-tb !important;
+}
+body.portrait-settings-open .color-choice span,
+body.portrait-settings-open .color-choice small { color:#f5f6f8 !important; white-space:normal !important; writing-mode:horizontal-tb !important; }
+body.portrait-settings-open .color-choice input[type="color"] { grid-column:2 !important; grid-row:1 / span 2 !important; width:86px !important; height:48px !important; }
+
+@media (orientation:portrait) {
+  body.is-focus-mode .timer-card { grid-template-columns:minmax(0,1fr) !important; grid-template-rows:clamp(54px,9vh,76px) minmax(0,1fr) auto auto 4px !important; }
+  body.is-focus-mode .round { grid-column:1 !important; grid-row:3 !important; }
+  body.is-focus-mode .next-preview { grid-column:1 !important; grid-row:4 !important; justify-content:flex-start !important; text-align:left !important; }
+  body.is-focus-mode .progress { grid-row:5 !important; }
+  body.is-focus-mode .clock { font-size:clamp(88px, min(27vw, 40vh), 230px) !important; }
+}
+@media (orientation:landscape) {
+  body.is-focus-mode main#appMain { padding:8px 16px !important; }
+  body.is-focus-mode .timer-card { grid-template-columns:minmax(0,34%) minmax(0,66%) !important; grid-template-rows:clamp(42px,10vh,64px) minmax(0,1fr) auto 4px !important; gap:6px 10px !important; }
+  body.is-focus-mode .status-row { grid-column:1 / -1 !important; }
+  body.is-focus-mode .timer-display-wrap { grid-column:1 / -1 !important; }
+  body.is-focus-mode .round { grid-column:1 !important; grid-row:3 !important; }
+  body.is-focus-mode .next-preview { grid-column:2 !important; grid-row:3 !important; justify-content:space-between !important; text-align:left !important; }
+  body.is-focus-mode .progress { grid-row:4 !important; }
+  body.is-focus-mode .clock { font-size:clamp(80px, min(25vw, 50vh), 260px) !important; }
+}
+@media (max-width:380px) and (orientation:portrait) {
+  body.is-focus-mode .round, body.is-focus-mode .next-preview { font-size:clamp(12px,3.4vw,14px) !important; padding:7px 9px !important; }
+}

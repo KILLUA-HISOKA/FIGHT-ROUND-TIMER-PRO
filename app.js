@@ -1405,6 +1405,7 @@
         const sec = row.querySelector(".step-sec")?.value || 0;
         const clone = createBuilderStepElement({ type, name: `${name} (複製)`, min, sec });
         row.after(clone);
+        setupTimeWheels();
       } else if (btn.classList.contains("step-del")) {
         if (list.children.length > 1) {
           row.remove();
