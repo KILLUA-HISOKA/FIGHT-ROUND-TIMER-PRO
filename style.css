@@ -3387,3 +3387,26 @@ body.portrait-settings-open #setupPanels .tab-panel.active {
     min-width: 54px !important; min-height: 54px !important;
   }
 }
+
+
+/* Ver.5.9.3: portrait transport button is square, not circular. */
+@media (orientation: portrait) and (max-width: 700px) {
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-play,
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-pause {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    border-radius: 12px !important;
+  }
+}
+@media (orientation: portrait) and (max-width: 380px) {
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-play,
+  body:not(.portrait-settings-open) .timer-overlay-controls .control-pause {
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    min-height: 54px !important;
+    border-radius: 11px !important;
+  }
+}
