@@ -1,4 +1,4 @@
-# FIGHT ROUND TIMER PRO (Ver.5.0)
+# FIGHT ROUND TIMER PRO (Ver.5.9)
 
 格闘技・キックボクシング・ボクシング・MMAの練習向けに設計された、PWA対応Webトレーニングタイマーです。
 
