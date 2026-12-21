@@ -158,7 +158,7 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
   .presets{grid-template-columns:1fr 1fr}
   .preset{min-height:78px;padding:12px}
   .pro-grid{grid-template-columns:1fr}
-  body.active .settings-column,body.active .pro{display:none}
+  body.active .pro{display:none}
   body.active .wrap{padding-bottom:12px}
   body.active .topbar{display:none}
   body.active .stage{min-height:calc(100dvh - 24px - var(--bottom))}
@@ -175,6 +175,56 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
   .sub-controls{display:none}
   .pips{display:none}
 }
+.settings-gear,.sheet-head,.sheet-fullscreen{display:none}
+@media (max-width:900px){
+  .settings-gear{
+    display:grid;place-items:center;position:fixed;top:12px;left:12px;z-index:60;
+    width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line);
+    border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);
+  }
+  .settings-gear svg{width:25px;height:25px}
+  .settings-gear:active{transform:translateY(1px)}
+  .topbar{padding-left:52px}
+  .mark{display:none}
+  .stage{min-height:calc(100dvh - 96px)}
+  .settings-column{
+    display:none;position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;
+    -webkit-overflow-scrolling:touch;padding:0 16px calc(28px + var(--bottom));
+  }
+  body.settings-open{overflow:hidden}
+  body.settings-open .settings-column{display:block;animation:sheet-in .3s ease}
+  @keyframes sheet-in{from{transform:translateX(-102%)}to{transform:none}}
+  .sheet-fullscreen{display:block;margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .settings-column>*{max-width:680px;margin-left:auto;margin-right:auto}
+  .sheet-head{
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 2px 12px;
+  }
+  .sheet-title{font-size:20px;font-weight:900}
+  .sheet-close{
+    display:grid;place-items:center;width:44px;height:44px;padding:0;
+    border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);
+  }
+  .sheet-close svg{width:20px;height:20px}
+}
+@media (max-width:560px){
+  .stage{min-height:calc(100dvh - 68px - var(--bottom))}
+  body.active .stage-head{padding-left:40px}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:900px){
+  .stage{min-height:calc(100dvh - 20px - var(--bottom))}
+  .stage-head{padding-left:40px}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .topbar{display:none}
+  .stage{min-height:calc(100dvh - 36px - var(--bottom))}
+  .stage-head{padding-left:40px}
+  .controls{grid-template-columns:1fr;margin-top:20px}
+  #prevBtn,#nextBtn{display:none}
+  .sub-controls{grid-template-columns:1fr;margin-top:10px}
+  #soundBtn,#fullscreenBtn{display:none}
+  #resetBtn{min-height:56px;font-size:16px;color:white;border-color:rgba(255,255,255,.28)}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -182,6 +232,9 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
 </head>
 <body data-phase="round">
 <div class="flash" id="flash" aria-hidden="true"></div>
+<button class="settings-gear" id="settingsGearBtn" type="button" aria-label="設定を開く" aria-expanded="false" aria-controls="settingsColumn" title="設定">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+</button>
 <main class="wrap">
   <header class="topbar">
     <div class="brand">
@@ -233,7 +286,13 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
       <p class="sr-only" id="liveRegion" aria-live="polite"></p>
     </section>
 
-    <div class="settings-column">
+    <div class="settings-column" id="settingsColumn">
+      <div class="sheet-head">
+        <span class="sheet-title">設定</span>
+        <button class="sheet-close" id="settingsCloseBtn" type="button" aria-label="設定を閉じる">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
       <section class="panel" aria-labelledby="presetTitle">
         <h2 id="presetTitle">ワンタップ・メニュー</h2>
         <p class="lead">押すだけで設定できます。細かく変えたいときは下の設定を使ってください。</p>
@@ -318,6 +377,7 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
           <output id="volumeOut">85%</output>
         </div>
         <button class="test-btn" id="testSoundBtn" type="button">ゴングをテストする</button>
+        <button class="test-btn sheet-fullscreen" id="fullscreenBtnSheet" type="button">全画面表示</button>
       </section>
     </div>
   </div>
@@ -678,14 +738,32 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
   $("testSoundBtn").addEventListener("click",function(){
     ensureAudio();gong(1);vibrate(160);flashScreen();
   });
-  $("fullscreenBtn").addEventListener("click",function(){
+  var gearBtn=$("settingsGearBtn"),settingsCloseBtn=$("settingsCloseBtn");
+  function setSettingsOpen(open,moveFocus){
+    document.body.classList.toggle("settings-open",open);
+    gearBtn.setAttribute("aria-expanded",open?"true":"false");
+    if(moveFocus)(open?settingsCloseBtn:gearBtn).focus();
+  }
+  gearBtn.addEventListener("click",function(){
+    setSettingsOpen(!document.body.classList.contains("settings-open"),true);
+  });
+  settingsCloseBtn.addEventListener("click",function(){setSettingsOpen(false,true)});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&document.body.classList.contains("settings-open"))setSettingsOpen(false,true);
+  });
+  window.addEventListener("resize",function(){
+    if(window.innerWidth>900&&document.body.classList.contains("settings-open"))setSettingsOpen(false,false);
+  });
+  function toggleFullscreen(){
     var el=document.documentElement;
     if(document.fullscreenElement){document.exitFullscreen().catch(function(){})}
     else if(el.requestFullscreen){el.requestFullscreen().catch(function(){})}
-  });
+  }
+  $("fullscreenBtn").addEventListener("click",toggleFullscreen);
+  $("fullscreenBtnSheet").addEventListener("click",toggleFullscreen);
   $("downloadBtn").addEventListener("click",function(){
     var clone=document.documentElement.cloneNode(true);
-    clone.querySelector("body").classList.remove("active");
+    clone.querySelector("body").classList.remove("active","settings-open");
     clone.querySelector("body").dataset.phase="round";
     var html="<!doctype html>\n"+clone.outerHTML;
     var blob=new Blob([html],{type:"text/html;charset=utf-8"});
