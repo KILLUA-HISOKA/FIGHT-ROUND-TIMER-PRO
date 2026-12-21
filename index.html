@@ -1,279 +1,708 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="格闘技・キックボクシング用トレーニングタイマー Ver.5.9.19">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="ROUND TIMER">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css">
-  <title>FIGHT ROUND TIMER PRO | Ver.5.9.19</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="格闘技・HIIT・サーキットトレーニング用の無料ラウンドタイマー。ゴング音、休憩、準備カウント、スマホ対応。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111418'/%3E%3Ccircle cx='50' cy='54' r='31' fill='none' stroke='%23ff4b3e' stroke-width='9'/%3E%3Cpath d='M50 38v17l12 8' fill='none' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>FIGHT ROUND TIMER 無料版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --panel2:#f6f7f8; --ink:#14171b; --muted:#626a74;
+  --line:#d9dee4; --stage:#14171b; --stage-ink:#ffffff; --stage-muted:#aeb6c0;
+  --phase:#ff4b3e; --phase-soft:rgba(255,75,62,.14); --ok:#0c9b78;
+  --shadow:0 18px 45px rgba(20,23,27,.13);
+  --bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d0f12;--panel:#171a1f;--panel2:#1e2229;--ink:#f4f6f8;--muted:#a7b0bb;--line:#2b313a;--stage:#050607;--shadow:0 18px 45px rgba(0,0,0,.35)}
+}
+body[data-phase="prep"]{--phase:#f5a400;--phase-soft:rgba(245,164,0,.16)}
+body[data-phase="rest"]{--phase:#12b886;--phase-soft:rgba(18,184,134,.16)}
+body[data-phase="finished"]{--phase:#8bd450;--phase-soft:rgba(139,212,80,.16)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP",system-ui,-apple-system,sans-serif;
+  padding-bottom:var(--bottom);touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--phase);outline-offset:2px}
+.wrap{width:min(1180px,100%);margin:0 auto;padding:18px 16px 34px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:46px;height:46px;border-radius:13px;background:#14171b;display:grid;place-items:center;flex:0 0 auto}
+.mark svg{width:31px;height:31px}
+.brand h1{font-family:Archivo,"Noto Sans JP",sans-serif;font-size:clamp(19px,3vw,27px);line-height:1.05;margin:0;letter-spacing:.015em;font-weight:900}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:700}
+.free-badge{background:var(--phase);color:white;font-weight:900;border-radius:999px;padding:8px 13px;font-size:13px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.85fr);gap:18px;align-items:start}
+.stage{
+  position:sticky;top:14px;background:var(--stage);color:var(--stage-ink);border-radius:28px;
+  box-shadow:var(--shadow);overflow:hidden;min-height:min(760px,calc(100dvh - 112px));
+  display:flex;flex-direction:column;padding:24px clamp(18px,4vw,38px) 26px;
+}
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(255,255,255,.025) 34px 35px);
+}
+.stage>*{position:relative;z-index:1}
+.stage-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.phase-label{font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1.1;color:var(--phase)}
+.next-label{margin-top:7px;color:var(--stage-muted);font-weight:700;font-size:15px}
+.round-box{text-align:right}
+.round-box strong{display:block;font-family:Archivo,sans-serif;font-size:clamp(25px,4vw,38px);line-height:1;font-weight:900}
+.round-box span{display:block;margin-top:7px;color:var(--stage-muted);font-size:13px;font-weight:700}
+.time-wrap{flex:1;display:grid;place-items:center;padding:18px 0 8px;min-height:240px}
+.time{
+  font-family:Archivo,"Noto Sans JP",sans-serif;font-weight:900;letter-spacing:-.055em;
+  font-size:min(24vw,190px);line-height:.92;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media (min-width:761px){.time{font-size:min(15.5vw,196px)}}
+.time.urgent{color:var(--phase)}
+.progress{height:12px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--phase);border-radius:inherit;transition:width .12s linear}
+.meta-row{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:var(--stage-muted);font-weight:700;font-size:14px}
+.meta-row strong{color:white;font-variant-numeric:tabular-nums}
+.pips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.pip{height:9px;flex:1 1 22px;max-width:54px;border-radius:999px;background:rgba(255,255,255,.16)}
+.pip.done{background:var(--phase)}
+.pip.current{background:white;box-shadow:inset 0 0 0 2px var(--phase)}
+.controls{display:grid;grid-template-columns:64px 1fr 64px;gap:12px;margin-top:22px}
+.main-btn,.side-btn,.ghost-btn{border:0;border-radius:18px;font-weight:900}
+.main-btn{background:var(--phase);color:white;font-size:22px;padding:16px 18px;min-height:68px;box-shadow:0 12px 28px var(--phase-soft)}
+.main-btn:active,.side-btn:active,.preset:active{transform:translateY(1px)}
+.side-btn{background:rgba(255,255,255,.11);color:white;font-size:24px;min-height:68px}
+.side-btn:disabled{opacity:.32;cursor:not-allowed}
+.sub-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.ghost-btn{background:transparent;color:var(--stage-muted);border:1px solid rgba(255,255,255,.18);padding:10px 8px;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:20px}
+.panel + .panel{margin-top:16px}
+.panel h2{font-size:18px;margin:0 0 5px;font-weight:900}
+.panel .lead{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 16px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preset{
+  text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:16px;padding:13px 14px;min-height:72px;
+}
+.preset strong{display:block;font-size:15px}
+.preset span{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:5px;line-height:1.45}
+.preset.active{border-color:var(--phase);background:var(--phase-soft);box-shadow:inset 0 0 0 1px var(--phase)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+fieldset:disabled{opacity:.48}
+.setting{padding:15px 0;border-top:1px solid var(--line)}
+.setting:first-of-type{border-top:0;padding-top:2px}
+.setting-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.setting-head label,.setting-head .label{font-weight:900;font-size:15px}
+.setting-value{font-family:Archivo,sans-serif;font-weight:900;font-size:21px;font-variant-numeric:tabular-nums}
+.stepper-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.stepper button{border:0;background:transparent;color:var(--ink);font-size:24px;font-weight:900;height:52px}
+.stepper output{text-align:center;font-weight:900;font-variant-numeric:tabular-nums}
+.stepper small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.single-stepper{grid-template-columns:56px 1fr 56px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:900;min-width:58px}
+.chip.active{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.warning{display:none;margin-top:10px;background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.55}
+.warning.show{display:block}
+@media (prefers-color-scheme:dark){.warning{background:#3a2f12;color:#ffd970}}
+.toggle-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:15px;padding:11px 6px;font-weight:900;font-size:13px}
+.toggle[aria-pressed="true"]{background:var(--phase-soft);color:var(--ink);border-color:var(--phase)}
+.volume-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:16px;font-weight:900;font-size:14px}
+input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
+.test-btn{width:100%;margin-top:12px;border:0;border-radius:15px;background:var(--ink);color:var(--panel);font-weight:900;padding:13px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.summary div{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center}
+.summary span{display:block;color:var(--muted);font-size:11px;font-weight:900}
+.summary strong{display:block;margin-top:5px;font-size:17px;font-variant-numeric:tabular-nums}
+.pro{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pro h2{margin:0 0 8px;font-size:20px}
+.pro p{color:var(--muted);line-height:1.7;margin:0;font-size:14px}
+.pro ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-weight:700;font-size:14px}
+.pro li{display:flex;gap:9px;align-items:flex-start}
+.pro li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--phase);margin-top:7px;flex:0 0 auto}
+.download-btn{margin-top:16px;border:0;border-radius:15px;background:var(--phase);color:white;font-weight:900;padding:14px 18px;width:100%}
+.small-note{font-size:12px!important;margin-top:10px!important}
+.flash{position:fixed;inset:0;background:white;opacity:0;pointer-events:none;z-index:50}
+.flash.go{animation:flash .42s ease-out}
+@keyframes flash{0%{opacity:.88}100%{opacity:0}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .stage{position:relative;top:auto;min-height:calc(100dvh - 126px)}
+  .time{font-size:min(29vw,170px)}
+}
+@media (max-width:560px){
+  .wrap{padding:12px 12px 26px}
+  .topbar{margin-bottom:12px}
+  .brand p{display:none}
+  .mark{width:42px;height:42px;border-radius:12px}
+  .free-badge{padding:7px 11px}
+  .stage{border-radius:24px;padding:20px 16px 18px;min-height:calc(100dvh - 92px - var(--bottom))}
+  .time-wrap{min-height:190px;padding:10px 0 4px}
+  .time{font-size:min(30vw,150px)}
+  .controls{grid-template-columns:58px 1fr 58px;gap:9px}
+  .main-btn{font-size:20px;min-height:64px}
+  .side-btn{min-height:64px}
+  .panel{padding:18px 16px;border-radius:21px}
+  .presets{grid-template-columns:1fr 1fr}
+  .preset{min-height:78px;padding:12px}
+  .pro-grid{grid-template-columns:1fr}
+  body.active .settings-column,body.active .pro{display:none}
+  body.active .wrap{padding-bottom:12px}
+  body.active .topbar{display:none}
+  body.active .stage{min-height:calc(100dvh - 24px - var(--bottom))}
+  body.active .time{font-size:min(32vw,170px)}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .topbar{display:none}
+  .wrap{padding-top:10px}
+  .stage{min-height:calc(100dvh - 20px - var(--bottom));padding-top:16px;padding-bottom:16px}
+  .time-wrap{min-height:120px;padding:4px 0}
+  .time{font-size:min(22vw,34vh)}
+  .controls{margin-top:14px}
+  .main-btn,.side-btn{min-height:56px}
+  .sub-controls{display:none}
+  .pips{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
 </head>
-<body data-phase="ready">
-  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
-
-  <header>
+<body data-phase="round">
+<div class="flash" id="flash" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="topbar">
     <div class="brand">
-      <span class="mark">R</span>
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="31" fill="none" stroke="#ff4b3e" stroke-width="9"/><path d="M50 38v17l12 8" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/></svg>
+      </div>
       <div>
-        <strong>FIGHT ROUND TIMER PRO</strong>
-        <small>Ver.5.9.19 · PORTRAIT SINGLE LAYOUT</small>
+        <h1>FIGHT ROUND TIMER</h1>
+        <p>格闘技・HIIT・サーキット用ラウンドタイマー</p>
       </div>
     </div>
-    <div class="header-actions">
-      <button id="togglePanelsBtn" type="button" class="ghost gear-button" aria-label="設定を開く" aria-expanded="false" title="設定">⚙</button>
-      <button id="lockBtn" type="button" class="ghost" aria-pressed="false" title="誤操作防止ロック">🔓 ロック</button>
-      <button id="fullscreen" type="button" class="ghost">全画面</button>
-    </div>
+    <div class="free-badge">無料版</div>
   </header>
 
-  <main id="appMain">
-    <div id="lockBanner" class="lock-banner hidden" role="status" aria-live="polite">
-      <span>🔒 誤操作防止ロック中（タイマー操作・設定変更を保護しています）</span>
-      <button id="unlockBtn" type="button" class="unlock-btn">クリックで解除</button>
-    </div>
-
-    <!-- メインタイマーカード（計測中は設定を隠して特大集中表示） -->
-    <section class="timer-card" aria-label="メインタイマー">
-      <div class="status-row">
-        <span class="status" id="status" data-phase="ready">READY</span>
-        <span class="total-rem-badge" id="totalRemainingBadge">全体残り 09:00</span>
-        <span class="wake-badge" id="wakeBadge" title="画面スリープ抑制状態">スリープ抑制: 待機</span>
+  <div class="layout">
+    <section class="stage" aria-label="タイマー">
+      <div class="stage-head">
+        <div>
+          <div class="phase-label" id="phaseLabel">ラウンド 1</div>
+          <div class="next-label" id="nextLabel">次：休憩 1:00</div>
+        </div>
+        <div class="round-box">
+          <strong id="roundLabel">1 / 3</strong>
+          <span id="setLabel">残りラウンド 3</span>
+        </div>
       </div>
 
-      <div class="step-title" id="stepTitle">ラウンド 1</div>
-      <div class="timer-display-wrap">
-        <div class="clock" id="clock">03:00</div>
-      </div>
-      <div class="controls icon-controls timer-overlay-controls" aria-label="タイマー操作">
-        <button id="start" type="button" class="control-icon control-play" aria-label="再生・再開" title="再生・再開">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>再生</span>
-        </button>
-        <button id="pause" type="button" class="control-icon control-pause" hidden aria-label="停止・一時停止" title="停止・一時停止">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg><span>停止</span>
-        </button>
-        <button id="reset" type="button" class="control-icon control-reset" aria-label="リセット" title="リセット">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H2.8L7 4.8 11.2 9H8.1A4.5 4.5 0 1 0 12 7.5z"/></svg><span>リセット</span>
-        </button>
-      </div>
-      <div class="next-preview" id="nextPreview">インターバル (01:00)</div>
-      <div class="remaining-sets-number" id="remainingSetsNumber" aria-label="残りセット数">1</div>
-
-      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-        <div id="progress"></div>
+      <div class="time-wrap">
+        <div class="time" id="timeDisplay" aria-label="残り時間 3分">03:00</div>
       </div>
 
+      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="meta-row">
+        <span>全体の残り <strong id="totalRemaining">11:05</strong></span>
+        <span id="statusLabel">スタートできます</span>
+      </div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+
+      <div class="controls">
+        <button class="side-btn" id="prevBtn" type="button" aria-label="前のフェーズへ" disabled>‹</button>
+        <button class="main-btn" id="mainBtn" type="button">▶ スタート</button>
+        <button class="side-btn" id="nextBtn" type="button" aria-label="次のフェーズへ" disabled>›</button>
+      </div>
+      <div class="sub-controls">
+        <button class="ghost-btn" id="resetBtn" type="button">リセット</button>
+        <button class="ghost-btn" id="soundBtn" type="button" aria-pressed="true">音：ON</button>
+        <button class="ghost-btn" id="fullscreenBtn" type="button">全画面</button>
+      </div>
+      <p class="sr-only" id="liveRegion" aria-live="polite"></p>
     </section>
 
-    <!-- 普段使う定番メニュー・ワンタップ呼び出しバー（待機時に表示） -->
-    <section class="quick-launch-section setup-area" aria-label="定番メニュー・ワンタップ切替">
-      <div class="quick-launch-head">
-        <span class="quick-launch-label">⚡ ワンタップ定番メニュー</span>
-        <span class="quick-launch-hint">タップで即セット（長押しでそのまま開始も可）</span>
-      </div>
-      <div id="quickPresetsBar" class="quick-presets-bar"></div>
-    </section>
-
-    <!-- 設定・編集エリア（スタートすると自動で隠れる） -->
-    <div id="setupPanels" class="setup-area">
-      <div class="settings-toolbar" aria-label="設定画面ヘッダー">
-        <button id="settingsBackBtn" type="button" class="settings-back-btn" aria-label="タイマー画面に戻る">← 戻る</button>
-      </div>
-      <nav class="tabs" aria-label="機能切り替え">
-        <button type="button" class="tab-btn active" data-tab="quick">基本設定</button>
-        <button type="button" class="tab-btn" data-tab="builder">メニュー作成</button>
-        <button type="button" class="tab-btn" data-tab="presets">マイタイマー保存</button>
-        <button type="button" class="tab-btn" data-tab="history">練習履歴</button>
-      </nav>
-
-      <!-- 1. 基本タイマー設定 -->
-      <section class="panel-card tab-panel active" id="tab-quick">
-        <div class="settings-columns">
-          <section class="settings-group round-settings" aria-label="ラウンド設定">
-            <h3><span class="settings-group-icon">🥊</span>ラウンド設定</h3>
-            <div class="settings-group-fields">
-              <label class="settings-field">ラウンド時間
-                <input id="roundMin" type="number" min="0" max="99" value="3">
-                <input id="roundSec" type="number" min="0" max="59" value="0">
-              </label>
-              <label class="settings-field">休憩時間
-                <input id="restMin" type="number" min="0" max="99" value="1">
-                <input id="restSec" type="number" min="0" max="59" value="0">
-              </label>
-              <label class="settings-field">ラウンド数
-                <input id="rounds" type="number" min="1" max="99" value="3">
-              </label>
-            </div>
-          </section>
-
-          <section class="settings-group set-settings" aria-label="セット設定">
-            <h3><span class="settings-group-icon">▰</span>セット設定</h3>
-            <div class="settings-group-fields">
-              <label class="settings-field">セット数
-                <input id="sets" type="number" min="1" max="99" value="1">
-              </label>
-              <label class="settings-field">セット間休憩
-                <input id="setRestSec" type="number" min="0" max="600" value="60">
-              </label>
-              <label class="settings-field">自動休憩
-                <select id="autoRest">
-                  <option value="on">ON（ラウンド後に自動休憩）</option>
-                  <option value="off">OFF（休憩なしで連続）</option>
-                </select>
-              </label>
-            </div>
-          </section>
-
-          <section class="settings-group sound-settings" aria-label="サウンド・表示設定">
-            <h3><span class="settings-group-icon">🔊</span>サウンド・表示設定</h3>
-            <div class="settings-group-fields sound-fields">
-              <label class="settings-field">表示モード
-                <select id="mode">
-                  <option value="down">カウントダウン</option>
-                  <option value="up">カウントアップ</option>
-                </select>
-              </label>
-              <label class="settings-field">ゴング音
-                <select id="gong">
-                  <option value="classic">ゴング風</option>
-                  <option value="electronic">電子音</option>
-                  <option value="off">消音（画面点滅のみ）</option>
-                </select>
-              </label>
-              <label class="settings-field">ラウンド終了音
-                <select id="roundEndSound">
-                  <option value="classic">ゴング風</option>
-                  <option value="electronic">電子音</option>
-                  <option value="double">電子音（2回）</option>
-                  <option value="off">消音</option>
-                </select>
-              </label>
-              <label class="settings-field setting-wide">終了前ゴング
-                <input id="gongWarningSeconds" type="range" min="1" max="60" step="1" value="10">
-                <small>各ステップの終了前にゴングを鳴らします</small>
-              </label>
-              <label class="settings-field flash-setting setting-wide">
-                <span>画面フラッシュ</span>
-                <span class="flash-toggle-line"><input id="screenFlashToggle" type="checkbox" checked><strong>ON</strong><small>切替時・残り時間の点滅通知</small></span>
-              </label>
-              <label class="settings-field">音声カウントダウン
-                <select id="voice">
-                  <option value="on">日本語音声 ON</option>
-                  <option value="off">OFF</option>
-                </select>
-              </label>
-              <label class="settings-field">準備カウント
-                <select id="prepSec">
-                  <option value="0">なし（即スタート）</option>
-                  <option value="3" selected>3秒</option>
-                  <option value="5">5秒</option>
-                  <option value="10">10秒</option>
-                </select>
-              </label>
-            </div>
-            <div class="color-customizer" aria-label="画面カラー設定">
-              <div class="panel-head color-head">
-                <h3>🎨 画面カラーのカスタマイズ</h3>
-                <span class="badge-sub">好きな色を選べます</span>
-              </div>
-              <div class="color-picker-grid">
-                <label class="color-choice"><span>ワークアウト（ラウンド）</span><input id="workoutColor" type="color" value="#d7ff00"><small>ラウンド中の背景色</small></label>
-                <label class="color-choice"><span>インターバル（休憩）</span><input id="intervalColor" type="color" value="#00e5ff"><small>休憩中の背景色</small></label>
-                <label class="color-choice"><span>開始前（準備）</span><input id="prepColor" type="color" value="#ffb000"><small>準備中の背景色</small></label>
-              </div>
-              <div class="row color-actions">
-                <button id="resetColors" type="button" class="ghost">初期カラーに戻す</button>
-                <span id="colorSettingsMsg" class="status-msg" aria-live="polite">色を選ぶとすぐ反映・自動保存されます</span>
-              </div>
-            </div>
-            <div class="settings-sound-test">
-              <button id="testSound" type="button" class="ghost">音声・ゴング・点滅テスト</button>
-              <span id="settingsMsg" class="status-msg" aria-live="polite"></span>
-            </div>
-          </section>
-        </div>
-        <div class="settings-action-bar">
-          <button id="cancelSettings" type="button" class="settings-cancel-btn">キャンセル</button>
-          <button id="apply" type="button" class="settings-save-btn">保存</button>
-        </div>
+    <div class="settings-column">
+      <section class="panel" aria-labelledby="presetTitle">
+        <h2 id="presetTitle">ワンタップ・メニュー</h2>
+        <p class="lead">押すだけで設定できます。細かく変えたいときは下の設定を使ってください。</p>
+        <div class="presets" id="presets"></div>
       </section>
 
-      <!-- 2. トレーニングメニュービルダー -->
-      <section class="panel-card tab-panel" id="tab-builder">
-        <div class="panel-head">
-          <h2>トレーニングメニュー作成</h2>
-          <div class="builder-head-actions">
-            <button id="addRoundStep" type="button" class="sm-btn">+ ラウンド追加</button>
-            <button id="addRestStep" type="button" class="sm-btn">+ 休憩追加</button>
+      <section class="panel" aria-labelledby="settingTitle">
+        <h2 id="settingTitle">タイマー設定</h2>
+        <p class="lead" id="settingLead">設定はこの画面ですぐ反映されます。実行中は変更できません。</p>
+        <fieldset id="settingsFieldset">
+          <div class="setting">
+            <div class="setting-head"><span class="label">ラウンド時間</span><span class="setting-value" id="roundValue">3:00</span></div>
+            <div class="stepper-row">
+              <div class="stepper">
+                <button type="button" data-step="roundMin" data-delta="-1" aria-label="ラウンドの分を減らす">−</button>
+                <output id="roundMinOut">3<small>分</small></output>
+                <button type="button" data-step="roundMin" data-delta="1" aria-label="ラウンドの分を増やす">＋</button>
+              </div>
+              <div class="stepper">
+                <button type="button" data-step="roundSecPart" data-delta="-5" aria-label="ラウンドの秒を5秒減らす">−</button>
+                <output id="roundSecOut">00<small>秒</small></output>
+                <button type="button" data-step="roundSecPart" data-delta="5" aria-label="ラウンドの秒を5秒増やす">＋</button>
+              </div>
+            </div>
           </div>
-        </div>
-        <p class="sub-desc">シャドー・ミット・サンドバッグなど、種目ごとに異なる時間と自動休憩を組み合わせられます。</p>
 
-        <div class="builder-meta">
-          <label>メニュー名
-            <input id="workoutTitle" type="text" maxlength="50" placeholder="例：キックボクシング基本フルコース" value="カスタムメニュー">
-          </label>
-          <label>繰り返しセット数
-            <input id="builderSets" type="number" min="1" max="99" value="1">
-          </label>
-          <label>セット間休憩（秒）
-            <input id="builderSetRest" type="number" min="0" max="600" value="60">
-          </label>
-        </div>
+          <div class="setting">
+            <div class="setting-head"><span class="label">休憩時間</span><span class="setting-value" id="restValue">1:00</span></div>
+            <div class="stepper-row">
+              <div class="stepper">
+                <button type="button" data-step="restMin" data-delta="-1" aria-label="休憩の分を減らす">−</button>
+                <output id="restMinOut">1<small>分</small></output>
+                <button type="button" data-step="restMin" data-delta="1" aria-label="休憩の分を増やす">＋</button>
+              </div>
+              <div class="stepper">
+                <button type="button" data-step="restSecPart" data-delta="-5" aria-label="休憩の秒を5秒減らす">−</button>
+                <output id="restSecOut">00<small>秒</small></output>
+                <button type="button" data-step="restSecPart" data-delta="5" aria-label="休憩の秒を5秒増やす">＋</button>
+              </div>
+            </div>
+          </div>
 
-        <div id="builderList" class="builder-list" aria-label="トレーニングステップ一覧"></div>
+          <div class="setting">
+            <div class="setting-head"><span class="label">ラウンド数</span><span class="setting-value" id="roundsValue">3R</span></div>
+            <div class="stepper single-stepper">
+              <button type="button" data-step="rounds" data-delta="-1" aria-label="ラウンド数を減らす">−</button>
+              <output id="roundsOut">3<small>ラウンド</small></output>
+              <button type="button" data-step="rounds" data-delta="1" aria-label="ラウンド数を増やす">＋</button>
+            </div>
+          </div>
 
-        <div class="row">
-          <button id="applyBuilder" type="button" class="primary-sm">このメニューをタイマーに反映</button>
-          <button id="syncFromQuick" type="button" class="ghost">基本設定からステップ生成</button>
-          <span id="builderMsg" class="status-msg" aria-live="polite"></span>
+          <div class="setting">
+            <div class="setting-head"><span class="label">準備カウント</span><span class="setting-value" id="prepValue">5秒</span></div>
+            <div class="chips" id="prepChips"></div>
+          </div>
+
+          <div class="setting">
+            <div class="setting-head"><span class="label">終了前ゴング</span><span class="setting-value" id="warnValue">10秒前</span></div>
+            <div class="chips" id="warnChips"></div>
+            <div class="warning" id="warnWarning">終了前ゴングがラウンド時間以上です。この設定では鳴りません。短い秒数を選んでください。</div>
+          </div>
+        </fieldset>
+
+        <div class="summary" aria-label="合計">
+          <div><span>合計時間</span><strong id="summaryTotal">11:05</strong></div>
+          <div><span>運動時間</span><strong id="summaryWork">9:00</strong></div>
+          <div><span>休憩時間</span><strong id="summaryRest">2:00</strong></div>
         </div>
       </section>
 
-      <!-- 3. マイタイマー・プリセット管理 -->
-      <section class="panel-card tab-panel" id="tab-presets">
-        <div class="panel-head">
-          <h2>マイタイマー保存・管理</h2>
-          <span class="badge-sub">ワンタップバーにも自動反映</span>
+      <section class="panel" aria-labelledby="soundTitle">
+        <h2 id="soundTitle">音・振動・画面</h2>
+        <p class="lead">スマホでは、最初にサウンドテストを押すと音が出やすくなります。</p>
+        <div class="toggle-grid">
+          <button class="toggle" id="toggleSound" type="button" aria-pressed="true">ゴング音</button>
+          <button class="toggle" id="toggleVibrate" type="button" aria-pressed="true">振動</button>
+          <button class="toggle" id="toggleFlash" type="button" aria-pressed="true">画面フラッシュ</button>
         </div>
-        <p class="sub-desc">保存したメニューは画面上部の「ワンタップ定番メニュー」にも追加され、いつでも1タップで呼び出せます。</p>
-        <div class="row">
-          <input id="presetName" type="text" maxlength="40" placeholder="例：ミット打ち 3分×3R / スパー 2分×5R">
-          <button id="savePreset" type="button" class="primary-sm">マイタイマーに保存</button>
+        <div class="volume-row">
+          <label for="volume">音量</label>
+          <input id="volume" type="range" min="0" max="100" value="85">
+          <output id="volumeOut">85%</output>
         </div>
-        <div class="row">
-          <select id="presetSelect" aria-label="保存済みプリセット一覧">
-            <option value="">保存済みマイタイマーを選択</option>
-          </select>
-          <button id="loadPreset" type="button">読込</button>
-          <button id="deletePreset" type="button" class="danger">削除</button>
-        </div>
-        <div id="presetMsg" class="status-msg" aria-live="polite"></div>
+        <button class="test-btn" id="testSoundBtn" type="button">ゴングをテストする</button>
       </section>
-
-      <!-- 4. 練習履歴 -->
-      <section class="panel-card tab-panel" id="tab-history">
-        <div class="panel-head">
-          <h2>練習履歴</h2>
-          <button id="clearHistory" type="button" class="danger sm-btn">履歴を全削除</button>
-        </div>
-        <div class="history-summary" id="historySummary">累計練習: 0回 · 合計時間: 00:00</div>
-        <ul id="historyList" class="history-list" aria-label="練習履歴一覧"></ul>
-      </section>
-
-      <p class="note">
-        ※スタートを押すと設定欄が自動で隠れ、数字とラウンド数が大きく表示されます。設定を直したい時は「リセット」または右上の「設定表示」を押してください。<br>
-        ※iPhone（iOS Safari）では、画面をロックせず本アプリを表示したまま（誤操作ロックON＋スリープ抑制ON）でご使用いただくと音声とフラッシュ通知が安定して動作します。
-      </p>
     </div>
-  </main>
+  </div>
 
-  <footer>FIGHT ROUND TIMER PRO <span>Ver.5.9.19</span></footer>
-  <script src="./app.js"></script>
+  <section class="pro" aria-labelledby="proTitle">
+    <div class="pro-grid">
+      <div>
+        <h2 id="proTitle">無料版で、まず使ってください</h2>
+        <p>定番メニュー、カスタム設定、ゴング音、準備カウント、終了前ゴング、全画面表示まで無料で使えます。スマホのブラウザで開いて、ホーム画面に追加するとアプリのように起動できます。</p>
+        <button class="download-btn" id="downloadBtn" type="button">この無料版HTMLをダウンロード</button>
+        <p class="small-note">ダウンロードしたファイルは、ブラウザで開くだけで使えます。BOOTHなどで配布するときにも使える形です。</p>
+      </div>
+      <div>
+        <h2>PRO版で追加予定</h2>
+        <ul>
+          <li>マイタイマーを無制限に保存</li>
+          <li>練習履歴と週間グラフ</li>
+          <li>画面カラーの保存</li>
+          <li>セット数・セット間休憩</li>
+          <li>音声カウントダウン</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var presets=[
+    {id:"basic",name:"基本 3分×3R",detail:"休憩1分・ボクシング／キック",round:180,rest:60,rounds:3,prep:5,warn:10},
+    {id:"ama",name:"アマ試合 2分×3R",detail:"休憩1分・試合形式",round:120,rest:60,rounds:3,prep:5,warn:10},
+    {id:"mma",name:"MMA 5分×3R",detail:"休憩1分・総合格闘技",round:300,rest:60,rounds:3,prep:5,warn:10},
+    {id:"pro5",name:"5ラウンド 3分×5R",detail:"休憩1分・追い込み",round:180,rest:60,rounds:5,prep:5,warn:10},
+    {id:"tabata",name:"タバタ 20秒×8",detail:"休憩10秒・HIIT",round:20,rest:10,rounds:8,prep:5,warn:0},
+    {id:"circuit",name:"サーキット 40秒×6",detail:"休憩20秒・筋トレ",round:40,rest:20,rounds:6,prep:5,warn:5}
+  ];
+  var settings={roundSec:180,restSec:60,rounds:3,prepSec:5,warnSec:10,volume:.85,sound:true,vibrate:true,flash:true};
+  var queue=[],idx=0,status="idle",remainingMs=0,endAt=0,timerId=null,lastWhole=null,warned=false,wakeLock=null,audioCtx=null;
+
+  function $(id){return document.getElementById(id)}
+  function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+  function fmt(sec){
+    sec=Math.max(0,Math.ceil(sec));
+    var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+    if(h>0)return h+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  }
+  function fmtShort(sec){
+    sec=Math.max(0,Math.round(sec));
+    var m=Math.floor(sec/60),s=sec%60;
+    return m+":"+String(s).padStart(2,"0");
+  }
+  function buildQueue(){
+    queue=[];
+    if(settings.prepSec>0)queue.push({type:"prep",round:1,duration:settings.prepSec});
+    for(var r=1;r<=settings.rounds;r++){
+      queue.push({type:"round",round:r,duration:settings.roundSec});
+      if(r<settings.rounds && settings.restSec>0)queue.push({type:"rest",round:r,duration:settings.restSec});
+    }
+  }
+  function phaseName(p){
+    if(!p)return "終了";
+    if(p.type==="prep")return "準備";
+    if(p.type==="rest")return "休憩";
+    return "ラウンド "+p.round;
+  }
+  function totalQueueSec(){return queue.reduce(function(a,p){return a+p.duration},0)}
+  function futureSec(){
+    var sum=0;
+    for(var i=idx+1;i<queue.length;i++)sum+=queue[i].duration;
+    return sum;
+  }
+  function currentPhase(){return queue[idx]||null}
+
+  function renderPresets(){
+    var box=$("presets");box.innerHTML="";
+    presets.forEach(function(p){
+      var b=document.createElement("button");
+      b.type="button";b.className="preset";
+      if(p.round===settings.roundSec&&p.rest===settings.restSec&&p.rounds===settings.rounds)b.classList.add("active");
+      b.innerHTML="<strong></strong><span></span>";
+      b.querySelector("strong").textContent=p.name;
+      b.querySelector("span").textContent=p.detail;
+      b.addEventListener("click",function(){
+        if(status==="running"||status==="paused")return;
+        settings.roundSec=p.round;settings.restSec=p.rest;settings.rounds=p.rounds;settings.prepSec=p.prep;settings.warnSec=p.warn;
+        resetTimer();renderAll();
+      });
+      box.appendChild(b);
+    });
+  }
+  function renderChips(){
+    makeChips($("prepChips"),[0,3,5,10],settings.prepSec,function(v){return v===0?"なし":v+"秒"},function(v){settings.prepSec=v;resetTimer();renderAll()});
+    makeChips($("warnChips"),[0,5,10,30],settings.warnSec,function(v){return v===0?"なし":v+"秒前"},function(v){settings.warnSec=v;renderAll()});
+  }
+  function makeChips(box,values,current,label,onPick){
+    box.innerHTML="";
+    values.forEach(function(v){
+      var b=document.createElement("button");
+      b.type="button";b.className="chip"+(v===current?" active":"");b.textContent=label(v);
+      b.setAttribute("aria-pressed",v===current?"true":"false");
+      b.addEventListener("click",function(){if(status!=="running"&&status!=="paused")onPick(v)});
+      box.appendChild(b);
+    });
+  }
+  function renderSettings(){
+    $("roundValue").textContent=fmtShort(settings.roundSec);
+    $("restValue").textContent=fmtShort(settings.restSec);
+    $("roundsValue").textContent=settings.rounds+"R";
+    $("prepValue").textContent=settings.prepSec===0?"なし":settings.prepSec+"秒";
+    $("warnValue").textContent=settings.warnSec===0?"なし":settings.warnSec+"秒前";
+    $("roundMinOut").innerHTML=Math.floor(settings.roundSec/60)+"<small>分</small>";
+    $("roundSecOut").innerHTML=String(settings.roundSec%60).padStart(2,"0")+"<small>秒</small>";
+    $("restMinOut").innerHTML=Math.floor(settings.restSec/60)+"<small>分</small>";
+    $("restSecOut").innerHTML=String(settings.restSec%60).padStart(2,"0")+"<small>秒</small>";
+    $("roundsOut").innerHTML=settings.rounds+"<small>ラウンド</small>";
+    $("warnWarning").classList.toggle("show",settings.warnSec>=settings.roundSec&&settings.warnSec>0);
+    var work=settings.roundSec*settings.rounds;
+    var rest=settings.restSec*Math.max(0,settings.rounds-1);
+    $("summaryTotal").textContent=fmtShort(work+rest+settings.prepSec);
+    $("summaryWork").textContent=fmtShort(work);
+    $("summaryRest").textContent=fmtShort(rest);
+    $("settingsFieldset").disabled=(status==="running"||status==="paused");
+    $("settingLead").textContent=(status==="running"||status==="paused")
+      ?"実行中は設定を変更できません。変えるときはリセットしてください。"
+      :"設定はこの画面ですぐ反映されます。実行中は変更できません。";
+  }
+  function renderPips(){
+    var box=$("pips");box.innerHTML="";
+    var p=currentPhase();
+    var currentRound=p?p.round:settings.rounds;
+    for(var r=1;r<=settings.rounds;r++){
+      var d=document.createElement("div");d.className="pip";
+      if(status==="finished"||r<currentRound||(p&&p.type==="rest"&&r===p.round))d.classList.add("done");
+      else if(r===currentRound&&(status==="running"||status==="paused"))d.classList.add("current");
+      box.appendChild(d);
+    }
+  }
+  function renderTimer(){
+    var p=currentPhase();
+    var phaseType=status==="finished"?"finished":status==="idle"?"round":(p?p.type:"round");
+    document.body.dataset.phase=phaseType;
+    document.body.classList.toggle("active",status==="running"||status==="paused");
+    if(status==="finished"){
+      $("phaseLabel").textContent="終了";
+      $("nextLabel").textContent="おつかれさまでした";
+      $("roundLabel").textContent=settings.rounds+" / "+settings.rounds;
+      $("setLabel").textContent="全ラウンド完了";
+      $("timeDisplay").textContent="00:00";
+      $("timeDisplay").classList.remove("urgent");
+      $("progressFill").style.width="100%";
+      $("totalRemaining").textContent="00:00";
+      $("statusLabel").textContent="完了";
+      $("mainBtn").textContent="↻ もう一度";
+    }else if(status==="idle"){
+      $("phaseLabel").textContent="ラウンド 1";
+      $("nextLabel").textContent=settings.prepSec>0?("準備 "+settings.prepSec+"秒のあと開始"):"すぐ開始";
+      $("roundLabel").textContent="1 / "+settings.rounds;
+      $("setLabel").textContent="残りラウンド "+settings.rounds;
+      $("timeDisplay").textContent=fmt(settings.roundSec);
+      $("timeDisplay").setAttribute("aria-label","ラウンド時間 "+fmt(settings.roundSec));
+      $("timeDisplay").classList.remove("urgent");
+      $("progressFill").style.width="0%";
+      $("totalRemaining").textContent=fmt(totalQueueSec());
+      $("statusLabel").textContent="スタートできます";
+      $("mainBtn").textContent="▶ スタート";
+    }else if(p){
+      $("phaseLabel").textContent=phaseName(p);
+      var next=queue[idx+1];
+      $("nextLabel").textContent=next?("次："+phaseName(next)+" "+fmtShort(next.duration)):"次：終了";
+      var displayRound=p.type==="rest"?Math.min(settings.rounds,p.round+1):p.round;
+      $("roundLabel").textContent=displayRound+" / "+settings.rounds;
+      var remainRounds=p.type==="rest"?settings.rounds-p.round:settings.rounds-p.round+1;
+      $("setLabel").textContent="残りラウンド "+remainRounds;
+      var remainSec=remainingMs/1000;
+      $("timeDisplay").textContent=fmt(remainSec);
+      $("timeDisplay").setAttribute("aria-label","残り時間 "+fmt(remainSec));
+      $("timeDisplay").classList.toggle("urgent",remainSec<=10&&status!=="idle");
+      var progress=p.duration?clamp(1-(remainingMs/(p.duration*1000)),0,1):0;
+      $("progressFill").style.width=(progress*100)+"%";
+      $("totalRemaining").textContent=fmt(remainSec+futureSec());
+      $("statusLabel").textContent=status==="running"?"実行中":status==="paused"?"一時停止中":"スタートできます";
+      $("mainBtn").textContent=status==="running"?"❚❚ 一時停止":status==="paused"?"▶ 再開":"▶ スタート";
+    }
+    $("prevBtn").disabled=!(status==="running"||status==="paused")||idx===0;
+    $("nextBtn").disabled=!(status==="running"||status==="paused");
+    $("soundBtn").textContent=settings.sound?"音：ON":"音：OFF";
+    $("soundBtn").setAttribute("aria-pressed",settings.sound?"true":"false");
+    renderPips();
+  }
+  function renderToggles(){
+    $("toggleSound").setAttribute("aria-pressed",settings.sound?"true":"false");
+    $("toggleVibrate").setAttribute("aria-pressed",settings.vibrate?"true":"false");
+    $("toggleFlash").setAttribute("aria-pressed",settings.flash?"true":"false");
+    $("volume").value=Math.round(settings.volume*100);
+    $("volumeOut").textContent=Math.round(settings.volume*100)+"%";
+  }
+  function renderAll(){renderPresets();renderChips();renderSettings();renderToggles();renderTimer()}
+
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC)audioCtx=new AC();
+    }
+    if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq,duration,delay,type,gainValue){
+    if(!settings.sound)return;
+    var ctx=ensureAudio();if(!ctx)return;
+    var start=ctx.currentTime+(delay||0);
+    var osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type=type||"sine";osc.frequency.setValueAtTime(freq,start);
+    gain.gain.setValueAtTime(0.0001,start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0001,settings.volume*(gainValue||.5)),start+.015);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(start);osc.stop(start+duration+.05);
+  }
+  function gong(times){
+    if(!settings.sound)return;
+    ensureAudio();
+    for(var i=0;i<(times||1);i++){
+      var d=i*.48;
+      tone(196,1.15,d,"sine",.72);
+      tone(294,.9,d,"sine",.34);
+      tone(392,.72,d,"triangle",.22);
+      tone(587,.45,d,"sine",.12);
+    }
+  }
+  function beep(final){
+    tone(final?1320:880,final?.28:.14,0,"sine",final?.55:.38);
+  }
+  function vibrate(pattern){
+    if(settings.vibrate&&navigator.vibrate)navigator.vibrate(pattern);
+  }
+  function flashScreen(){
+    if(!settings.flash)return;
+    var f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
+  }
+  function announce(text){$("liveRegion").textContent=text}
+
+  function enterPhase(playSound){
+    var p=currentPhase();if(!p)return;
+    remainingMs=p.duration*1000;
+    lastWhole=null;warned=false;
+    if(status==="running")endAt=Date.now()+remainingMs;
+    announce(phaseName(p)+"を開始");
+    if(playSound){
+      if(p.type==="round"){gong(1);vibrate([180,60,180]);flashScreen()}
+      else if(p.type==="rest"){gong(1);vibrate(220);flashScreen()}
+      else{beep(false);vibrate(80)}
+    }
+    renderTimer();
+  }
+  function finish(){
+    status="finished";remainingMs=0;stopLoop();releaseWakeLock();
+    gong(3);vibrate([260,90,260,90,420]);flashScreen();
+    announce("終了しました");
+    renderAll();
+  }
+  function advance(){
+    idx++;
+    if(idx>=queue.length){finish();return}
+    enterPhase(true);renderSettings();
+  }
+  function tick(){
+    if(status!=="running")return;
+    remainingMs=Math.max(0,endAt-Date.now());
+    var p=currentPhase();
+    var whole=Math.ceil(remainingMs/1000);
+    if(p&&settings.warnSec>0&&p.type==="round"&&!warned&&remainingMs<=settings.warnSec*1000&&settings.warnSec<p.duration){
+      warned=true;gong(1);vibrate(160);
+    }
+    if(whole!==lastWhole){
+      lastWhole=whole;
+      if(whole<=3&&whole>0)beep(false);
+    }
+    if(remainingMs<=0){advance();return}
+    renderTimer();
+  }
+  function startLoop(){stopLoop();timerId=setInterval(tick,80)}
+  function stopLoop(){if(timerId){clearInterval(timerId);timerId=null}}
+  function requestWakeLock(){
+    if(!("wakeLock" in navigator))return;
+    navigator.wakeLock.request("screen").then(function(lock){wakeLock=lock}).catch(function(){});
+  }
+  function releaseWakeLock(){
+    if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null}
+  }
+  function startTimer(){
+    ensureAudio();
+    if(status==="finished"||status==="idle"){
+      buildQueue();idx=0;status="running";
+      enterPhase(false);
+      if(currentPhase()&&currentPhase().type==="round"){gong(1);vibrate([180,60,180]);flashScreen()}
+    }else if(status==="paused"){
+      status="running";endAt=Date.now()+remainingMs;
+    }
+    requestWakeLock();startLoop();renderAll();
+  }
+  function pauseTimer(){
+    if(status!=="running")return;
+    remainingMs=Math.max(0,endAt-Date.now());
+    status="paused";stopLoop();releaseWakeLock();renderAll();
+  }
+  function resetTimer(){
+    stopLoop();releaseWakeLock();
+    buildQueue();idx=0;status="idle";lastWhole=null;warned=false;
+    remainingMs=queue.length?queue[0].duration*1000:0;
+  }
+
+  $("mainBtn").addEventListener("click",function(){
+    if(status==="running")pauseTimer();else startTimer();
+  });
+  $("resetBtn").addEventListener("click",function(){resetTimer();renderAll()});
+  $("prevBtn").addEventListener("click",function(){
+    if(idx<=0)return;idx--;enterPhase(false);renderSettings();
+  });
+  $("nextBtn").addEventListener("click",function(){
+    if(status!=="running"&&status!=="paused")return;
+    idx++;
+    if(idx>=queue.length){finish();return}
+    enterPhase(status==="running");renderSettings();
+  });
+  document.querySelectorAll("[data-step]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(status==="running"||status==="paused")return;
+      var key=btn.getAttribute("data-step"),delta=parseInt(btn.getAttribute("data-delta"),10);
+      if(key==="roundMin")settings.roundSec=clamp(settings.roundSec+delta*60,5,599);
+      if(key==="roundSecPart")settings.roundSec=clamp(settings.roundSec+delta,5,599);
+      if(key==="restMin")settings.restSec=clamp(settings.restSec+delta*60,0,599);
+      if(key==="restSecPart")settings.restSec=clamp(settings.restSec+delta,0,599);
+      if(key==="rounds")settings.rounds=clamp(settings.rounds+delta,1,30);
+      resetTimer();renderAll();
+    });
+  });
+  function bindToggle(id,key){
+    $(id).addEventListener("click",function(){
+      settings[key]=!settings[key];
+      if(key==="sound"&&settings.sound)ensureAudio();
+      renderToggles();renderTimer();
+    });
+  }
+  bindToggle("toggleSound","sound");
+  bindToggle("toggleVibrate","vibrate");
+  bindToggle("toggleFlash","flash");
+  $("soundBtn").addEventListener("click",function(){
+    settings.sound=!settings.sound;
+    if(settings.sound)ensureAudio();
+    renderToggles();renderTimer();
+  });
+  $("volume").addEventListener("input",function(e){
+    settings.volume=clamp(parseInt(e.target.value,10)/100,0,1);
+    $("volumeOut").textContent=e.target.value+"%";
+  });
+  $("testSoundBtn").addEventListener("click",function(){
+    ensureAudio();gong(1);vibrate(160);flashScreen();
+  });
+  $("fullscreenBtn").addEventListener("click",function(){
+    var el=document.documentElement;
+    if(document.fullscreenElement){document.exitFullscreen().catch(function(){})}
+    else if(el.requestFullscreen){el.requestFullscreen().catch(function(){})}
+  });
+  $("downloadBtn").addEventListener("click",function(){
+    var clone=document.documentElement.cloneNode(true);
+    clone.querySelector("body").classList.remove("active");
+    clone.querySelector("body").dataset.phase="round";
+    var html="<!doctype html>\n"+clone.outerHTML;
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="FIGHT-ROUND-TIMER-free.html";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"&&status==="running")requestWakeLock();
+  });
+  document.addEventListener("pointerdown",function(){ensureAudio()},{once:true});
+
+  resetTimer();
+  renderAll();
+})();
+</script>
 </body>
 </html>
