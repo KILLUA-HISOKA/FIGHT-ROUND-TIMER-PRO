@@ -3,581 +3,670 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="description" content="格闘技・HIIT・サーキットトレーニング用の無料ラウンドタイマー。ゴング音、休憩、準備カウント、スマホ対応。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111418'/%3E%3Ccircle cx='50' cy='54' r='31' fill='none' stroke='%23ff4b3e' stroke-width='9'/%3E%3Cpath d='M50 38v17l12 8' fill='none' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="格闘技・HIIT・サーキットトレーニング用の無料ラウンドタイマー。ゴング音、休憩、セット、画面カラー、スマホ対応。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Ccircle cx='50' cy='54' r='31' fill='none' stroke='%23ffe600' stroke-width='9'/%3E%3Cpath d='M50 38v17l12 8' fill='none' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>FIGHT ROUND TIMER 無料版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef0f2; --panel:#ffffff; --panel2:#f6f7f8; --ink:#14171b; --muted:#626a74;
-  --line:#d9dee4; --stage:#14171b; --stage-ink:#ffffff; --stage-muted:#aeb6c0;
-  --phase:#ff4b3e; --phase-soft:rgba(255,75,62,.14); --ok:#0c9b78;
-  --shadow:0 18px 45px rgba(20,23,27,.13);
-  --bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  --phase:#ff202e; --on-phase:#000; --on-phase-tile:#fff;
+  --yellow:#ffe600; --panel:#151a23; --panel2:#1d2431; --line:#2a3345;
+  --muted:#aeb8c8; --bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0d0f12;--panel:#171a1f;--panel2:#1e2229;--ink:#f4f6f8;--muted:#a7b0bb;--line:#2b313a;--stage:#050607;--shadow:0 18px 45px rgba(0,0,0,.35)}
-}
-body[data-phase="prep"]{--phase:#f5a400;--phase-soft:rgba(245,164,0,.16)}
-body[data-phase="rest"]{--phase:#12b886;--phase-soft:rgba(18,184,134,.16)}
-body[data-phase="finished"]{--phase:#8bd450;--phase-soft:rgba(139,212,80,.16)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html,body{height:100%}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
+  margin:0;background:#000;color:#fff;overflow:hidden;
   font-family:"Noto Sans JP",system-ui,-apple-system,sans-serif;
-  padding-bottom:var(--bottom);touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer;min-height:44px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--phase);outline-offset:2px}
-.wrap{width:min(1180px,100%);margin:0 auto;padding:18px 16px 34px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 16px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.mark{width:46px;height:46px;border-radius:13px;background:#14171b;display:grid;place-items:center;flex:0 0 auto}
-.mark svg{width:31px;height:31px}
-.brand h1{font-family:Archivo,"Noto Sans JP",sans-serif;font-size:clamp(19px,3vw,27px);line-height:1.05;margin:0;letter-spacing:.015em;font-weight:900}
-.brand p{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:700}
-.free-badge{background:var(--phase);color:white;font-weight:900;border-radius:999px;padding:8px 13px;font-size:13px;white-space:nowrap}
-.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.85fr);gap:18px;align-items:start}
-.stage{
-  position:sticky;top:14px;background:var(--stage);color:var(--stage-ink);border-radius:28px;
-  box-shadow:var(--shadow);overflow:hidden;min-height:min(760px,calc(100dvh - 112px));
-  display:flex;flex-direction:column;padding:24px clamp(18px,4vw,38px) 26px;
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ===== タイマー画面 ===== */
+.app{height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:#000}
+.circle-btn{
+  width:64px;height:64px;min-height:64px;padding:0;flex:0 0 auto;
+  border-radius:50%;background:#101216;border:1px solid #2c2f36;color:var(--yellow);
+  display:grid;place-items:center;
 }
-.stage::before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(255,255,255,.025) 34px 35px);
+.circle-btn svg{width:34px;height:34px}
+.circle-btn:active{transform:translateY(1px)}
+.phase-title{
+  flex:1;text-align:center;color:var(--yellow);font-weight:900;
+  font-size:clamp(30px,8.5vw,46px);line-height:1.1;letter-spacing:.05em;white-space:nowrap;
 }
-.stage>*{position:relative;z-index:1}
-.stage-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
-.phase-label{font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1.1;color:var(--phase)}
-.next-label{margin-top:7px;color:var(--stage-muted);font-weight:700;font-size:15px}
-.round-box{text-align:right}
-.round-box strong{display:block;font-family:Archivo,sans-serif;font-size:clamp(25px,4vw,38px);line-height:1;font-weight:900}
-.round-box span{display:block;margin-top:7px;color:var(--stage-muted);font-size:13px;font-weight:700}
-.time-wrap{flex:1;display:grid;place-items:center;padding:18px 0 8px;min-height:240px}
+.only-landscape{display:none}
+.time-area{
+  flex:1;min-height:0;margin:2px 14px 0;background:var(--phase);border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;padding:14px 10px 26px;transition:background .25s ease;
+}
 .time{
-  font-family:Archivo,"Noto Sans JP",sans-serif;font-weight:900;letter-spacing:-.055em;
-  font-size:min(24vw,190px);line-height:.92;font-variant-numeric:tabular-nums;white-space:nowrap;
+  font-family:"Barlow Condensed","Noto Sans JP",sans-serif;font-weight:700;
+  font-size:min(41vw,50dvh);line-height:.92;letter-spacing:.01em;
+  color:var(--on-phase);font-variant-numeric:tabular-nums;white-space:nowrap;
 }
-@media (min-width:761px){.time{font-size:min(15.5vw,196px)}}
-.time.urgent{color:var(--phase)}
-.progress{height:12px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
-.progress-fill{height:100%;width:0;background:var(--phase);border-radius:inherit;transition:width .12s linear}
-.meta-row{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:var(--stage-muted);font-weight:700;font-size:14px}
-.meta-row strong{color:white;font-variant-numeric:tabular-nums}
-.pips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
-.pip{height:9px;flex:1 1 22px;max-width:54px;border-radius:999px;background:rgba(255,255,255,.16)}
-.pip.done{background:var(--phase)}
-.pip.current{background:white;box-shadow:inset 0 0 0 2px var(--phase)}
-.controls{display:grid;grid-template-columns:64px 1fr 64px;gap:12px;margin-top:22px}
-.main-btn,.side-btn,.ghost-btn{border:0;border-radius:18px;font-weight:900}
-.main-btn{background:var(--phase);color:white;font-size:22px;padding:16px 18px;min-height:68px;box-shadow:0 12px 28px var(--phase-soft)}
-.main-btn:active,.side-btn:active,.preset:active{transform:translateY(1px)}
-.side-btn{background:rgba(255,255,255,.11);color:white;font-size:24px;min-height:68px}
-.side-btn:disabled{opacity:.32;cursor:not-allowed}
-.sub-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.ghost-btn{background:transparent;color:var(--stage-muted);border:1px solid rgba(255,255,255,.18);padding:10px 8px;font-size:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:20px}
-.panel + .panel{margin-top:16px}
-.panel h2{font-size:18px;margin:0 0 5px;font-weight:900}
-.panel .lead{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 16px}
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.preset{
-  text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
-  border-radius:16px;padding:13px 14px;min-height:72px;
+.time.urgent{animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.55}}
+.round-info{margin-top:8px;color:var(--on-phase);font-weight:900;font-size:clamp(16px,4.6vw,23px);opacity:.88}
+.progress{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(0,0,0,.2)}
+.progress-fill{height:100%;width:0;background:var(--on-phase);opacity:.75;transition:width .12s linear}
+.bottom-tiles{
+  display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:10px;
+  padding:12px 14px calc(14px + var(--bottom));background:#000;
 }
-.preset strong{display:block;font-size:15px}
-.preset span{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:5px;line-height:1.45}
-.preset.active{border-color:var(--phase);background:var(--phase-soft);box-shadow:inset 0 0 0 1px var(--phase)}
+.tile{
+  border-radius:16px;background:#14171d;border:1px solid #262b34;color:#fff;
+  min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;padding:10px 6px;text-align:center;
+}
+.tile:active{transform:translateY(1px)}
+.tile .tile-icon{color:var(--yellow);display:grid;place-items:center}
+.tile .tile-icon svg{width:46px;height:46px}
+.tile{min-width:0}
+.tile .tile-label{font-size:clamp(15px,4.8vw,20px);font-weight:900;line-height:1.15;white-space:nowrap}
+.next-tile{background:var(--phase);border-color:transparent;color:var(--on-phase-tile);cursor:default;transition:background .25s ease}
+.next-tile:active{transform:none}
+.next-tile .next-cap{font-size:clamp(17px,5vw,23px);font-weight:900;line-height:1.2}
+.next-tile .next-name{font-size:clamp(24px,7vw,34px);font-weight:900;line-height:1.2}
+.remain-tile{cursor:default}
+.remain-tile:active{transform:none}
+.remain-num{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:66px;line-height:.9;color:var(--yellow)}
+.landscape-bar{display:none}
+
+/* 横画面：色ベタ全面＋下部バー */
+@media (orientation:landscape){
+  .app{background:var(--phase);transition:background .25s ease}
+  .topbar{background:transparent;padding:16px 20px 0;gap:14px}
+  .only-landscape{display:grid}
+  .only-portrait{display:none}
+  .circle-btn{
+    width:clamp(56px,13dvh,86px);height:clamp(56px,13dvh,86px);min-height:56px;
+    background:#000;border-color:transparent;
+  }
+  .circle-btn svg{width:55%;height:55%}
+  .gear-btn{background:rgba(0,0,0,.82)}
+  .phase-title{
+    flex:none;margin:0 auto;background:#000;border-radius:999px;
+    padding:10px clamp(34px,7vw,72px);font-size:clamp(26px,6dvh,42px);
+  }
+  .time-area{margin:0;background:transparent;border-radius:0;padding-bottom:14px}
+  .time{font-size:min(36vw,56dvh)}
+  .round-info{font-size:clamp(15px,3.4dvh,22px)}
+  .progress{left:18px;right:18px;bottom:2px;border-radius:999px;overflow:hidden}
+  .bottom-tiles{display:none}
+  .landscape-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    margin:8px 18px calc(16px + var(--bottom));padding:12px 28px;border-radius:18px;
+    background:linear-gradient(90deg,#000 0%,#241d00 34%,#8a7300 50%,#241d00 66%,#000 100%);
+    border:1px solid rgba(255,230,0,.35);
+  }
+  .landscape-bar .lb-next{font-size:clamp(19px,4.4dvh,30px);font-weight:900;white-space:nowrap}
+  .landscape-bar .lb-next strong{color:var(--yellow)}
+  .landscape-bar .lb-round{font-size:clamp(14px,3dvh,20px);font-weight:700;color:#e8e2c8;white-space:nowrap}
+  .landscape-bar .lb-remain{font-size:clamp(19px,4.4dvh,30px);font-weight:900;color:var(--yellow);white-space:nowrap;display:flex;align-items:center;gap:12px}
+  .landscape-bar .lb-remain .num{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,8.5dvh,58px);line-height:.9}
+}
+@media (orientation:landscape) and (max-width:760px){
+  .landscape-bar .lb-round{display:none}
+  .phase-title{padding:8px 30px}
+}
+
+/* ===== 設定画面 ===== */
+.settings{position:fixed;inset:0;height:100dvh;z-index:80;background:#0a0d13;display:none;flex-direction:column}
+body.settings-open .settings{display:flex;animation:set-in .25s ease}
+@keyframes set-in{from{transform:translateX(-3%);opacity:.4}to{transform:none;opacity:1}}
+.set-head{display:flex;align-items:center;gap:8px;padding:16px 20px 8px;flex-wrap:wrap}
+.back-btn{background:transparent;border:0;color:#fff;width:48px;height:48px;padding:0;display:grid;place-items:center}
+.back-btn svg{width:34px;height:34px}
+.set-title{font-size:30px;font-weight:900;margin-right:10px}
+.tabs{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.tab{border:0;border-radius:999px;padding:12px 28px;background:#232a38;color:#fff;font-weight:900;font-size:18px}
+.tab.active{background:var(--yellow);color:#000}
+.set-note{display:none;margin:6px 20px 0;background:#3a2f12;color:#ffd970;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px}
+.set-note.show{display:block}
+.set-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 20px 22px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 10px;font-weight:900}
+.card h3 .ic{color:var(--yellow);display:grid;place-items:center}
+.card h3 .ic svg{width:28px;height:28px}
 fieldset{border:0;padding:0;margin:0;min-width:0}
-fieldset:disabled{opacity:.48}
-.setting{padding:15px 0;border-top:1px solid var(--line)}
-.setting:first-of-type{border-top:0;padding-top:2px}
-.setting-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
-.setting-head label,.setting-head .label{font-weight:900;font-size:15px}
-.setting-value{font-family:Archivo,sans-serif;font-weight:900;font-size:21px;font-variant-numeric:tabular-nums}
-.stepper-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stepper{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:15px;overflow:hidden}
-.stepper button{border:0;background:transparent;color:var(--ink);font-size:24px;font-weight:900;height:52px}
-.stepper output{text-align:center;font-weight:900;font-variant-numeric:tabular-nums}
-.stepper small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
-.single-stepper{grid-template-columns:56px 1fr 56px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:900;min-width:58px}
-.chip.active{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.warning{display:none;margin-top:10px;background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.55}
-.warning.show{display:block}
-@media (prefers-color-scheme:dark){.warning{background:#3a2f12;color:#ffd970}}
-.toggle-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
-.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:15px;padding:11px 6px;font-weight:900;font-size:13px}
-.toggle[aria-pressed="true"]{background:var(--phase-soft);color:var(--ink);border-color:var(--phase)}
-.volume-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:16px;font-weight:900;font-size:14px}
-input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
-.test-btn{width:100%;margin-top:12px;border:0;border-radius:15px;background:var(--ink);color:var(--panel);font-weight:900;padding:13px}
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-.summary div{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center}
-.summary span{display:block;color:var(--muted);font-size:11px;font-weight:900}
-.summary strong{display:block;margin-top:5px;font-size:17px;font-variant-numeric:tabular-nums}
-.pro{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
-.pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.pro h2{margin:0 0 8px;font-size:20px}
-.pro p{color:var(--muted);line-height:1.7;margin:0;font-size:14px}
-.pro ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-weight:700;font-size:14px}
-.pro li{display:flex;gap:9px;align-items:flex-start}
-.pro li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--phase);margin-top:7px;flex:0 0 auto}
-.download-btn{margin-top:16px;border:0;border-radius:15px;background:var(--phase);color:white;font-weight:900;padding:14px 18px;width:100%}
-.small-note{font-size:12px!important;margin-top:10px!important}
-.flash{position:fixed;inset:0;background:white;opacity:0;pointer-events:none;z-index:50}
+fieldset:disabled{opacity:.45}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:11px 0}
+.field>label,.field>.flabel{font-size:19px;font-weight:700;line-height:1.35}
+.caption{grid-column:2;text-align:center;color:#c7cedb;font-size:15px;margin-top:-4px}
+.dial{display:flex;align-items:stretch;background:#04060a;border:2px solid #3a4356;border-radius:16px;overflow:hidden;min-width:142px}
+.dial input{
+  width:92px;background:transparent;border:0;color:#fff;text-align:center;
+  font-size:30px;font-weight:700;padding:9px 2px;font-variant-numeric:tabular-nums;
+}
+.dial .unit{align-self:center;color:var(--muted);font-weight:700;margin-left:-8px}
+.dial .arrows{display:flex;flex-direction:column;border-left:1px solid #232b3a}
+.dial .arrows button{background:transparent;border:0;color:#dbe2ee;width:40px;flex:1;min-height:26px;padding:0;font-size:14px;line-height:1}
+.dial .arrows button:active{background:#232a38}
+select{
+  background:#04060a;color:#fff;border:2px solid #3a4356;border-radius:14px;
+  padding:12px 14px;font-size:18px;font-weight:700;min-width:158px;min-height:52px;
+}
+select.warn-select{border-color:var(--yellow)}
+.switch{
+  width:96px;height:46px;min-height:46px;border:0;border-radius:999px;position:relative;
+  background:#39424f;color:#fff;font-weight:900;font-size:17px;padding:0 14px;text-align:left;
+  transition:background .2s ease;
+}
+.switch::after{
+  content:"";position:absolute;top:4px;right:4px;width:38px;height:38px;border-radius:50%;
+  background:#fff;transition:transform .2s ease;
+}
+.switch[aria-pressed="true"]{background:#0a84ff}
+.switch[aria-pressed="false"]{text-align:right}
+.switch[aria-pressed="false"]::after{transform:translateX(-50px)}
+.volume-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 0;font-weight:700;font-size:17px}
+input[type="range"]{width:100%;accent-color:var(--yellow);height:36px}
+.test-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.sub-btn{border:1px solid var(--line);background:var(--panel2);color:#fff;border-radius:14px;font-weight:900;padding:12px 8px;font-size:15px}
+.color-head{display:flex;align-items:center;gap:10px;color:var(--yellow);font-weight:900;font-size:19px;margin:18px 0 4px}
+.color-head svg{width:26px;height:26px}
+.color-grid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;align-items:center}
+.color-grid .clabel{font-size:17px;font-weight:700;line-height:1.35}
+input[type="color"]{
+  width:48px;height:40px;padding:0;border:2px solid #3a4356;border-radius:9px;
+  background:transparent;cursor:pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+input[type="color"]::-webkit-color-swatch{border:0;border-radius:6px}
+.reset-colors{
+  grid-row:1/4;align-self:stretch;border:1px solid var(--line);background:var(--panel2);
+  color:#fff;border-radius:14px;font-weight:700;padding:10px 14px;line-height:1.5;font-size:15px;
+}
+.set-foot{display:flex;justify-content:space-between;gap:20px;padding:12px 20px calc(16px + var(--bottom));background:#0a0d13;border-top:1px solid #1b2230}
+.set-foot.hidden{display:none}
+.cancel-btn{background:#3c4454;color:#fff;border:0;border-radius:999px;padding:16px 64px;font-size:22px;font-weight:900}
+.save-btn{background:var(--yellow);color:#000;border:0;border-radius:999px;padding:16px 92px;font-size:22px;font-weight:900}
+.cancel-btn:active,.save-btn:active{transform:translateY(1px)}
+
+/* メニュー作成 / マイタイマー / 履歴 */
+.panel-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.panel-box h3{margin:0 0 6px;font-size:21px;font-weight:900}
+.panel-box .lead{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.65}
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.preset{text-align:left;border:1px solid var(--line);background:var(--panel2);color:#fff;border-radius:16px;padding:15px;min-height:82px}
+.preset strong{display:block;font-size:17px}
+.preset span{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-top:6px;line-height:1.5}
+.preset.active{border-color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}
+.create-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.create-row input[type="text"]{
+  background:#04060a;border:2px solid #3a4356;border-radius:14px;color:#fff;
+  padding:13px 16px;font-size:17px;font-weight:700;min-width:0;
+}
+.create-btn{background:var(--yellow);color:#000;border:0;border-radius:14px;font-weight:900;padding:13px 24px;font-size:16px}
+.list-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.list-row:first-of-type{border-top:0}
+.list-row .grow{flex:1;min-width:0}
+.list-row strong{display:block;font-size:17px}
+.list-row span{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-top:4px;line-height:1.5}
+.use-btn{background:var(--yellow);color:#000;border:0;border-radius:12px;font-weight:900;padding:11px 22px}
+.del-btn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:12px;font-weight:900;padding:11px 16px}
+.empty{color:var(--muted);font-weight:700;line-height:1.7;margin:4px 0}
+.flash{position:fixed;inset:0;width:100%;height:100%;max-width:100vw;background:#fff;opacity:0;pointer-events:none;z-index:90}
 .flash.go{animation:flash .42s ease-out}
 @keyframes flash{0%{opacity:.88}100%{opacity:0}}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media (max-width:900px){
-  .layout{grid-template-columns:1fr}
-  .stage{position:relative;top:auto;min-height:calc(100dvh - 126px)}
-  .time{font-size:min(29vw,170px)}
+
+/* 設定画面：縦画面 */
+@media (orientation:portrait){
+  .set-head{padding:14px 14px 6px}
+  .set-title{font-size:26px}
+  .tabs{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+  .tab{padding:11px 2px;font-size:15px;white-space:nowrap}
+  .set-body{padding:12px 14px 20px}
+  .cards{grid-template-columns:1fr}
+  .preset-grid{grid-template-columns:1fr 1fr}
+  .set-foot{padding-left:14px;padding-right:14px;gap:12px}
+  .cancel-btn,.save-btn{flex:1;padding:16px 8px}
+  .create-row{grid-template-columns:1fr}
 }
-@media (max-width:560px){
-  .wrap{padding:12px 12px 26px}
-  .topbar{margin-bottom:12px}
-  .brand p{display:none}
-  .mark{width:42px;height:42px;border-radius:12px}
-  .free-badge{padding:7px 11px}
-  .stage{border-radius:24px;padding:20px 16px 18px;min-height:calc(100dvh - 92px - var(--bottom))}
-  .time-wrap{min-height:190px;padding:10px 0 4px}
-  .time{font-size:min(30vw,150px)}
-  .controls{grid-template-columns:58px 1fr 58px;gap:9px}
-  .main-btn{font-size:20px;min-height:64px}
-  .side-btn{min-height:64px}
-  .panel{padding:18px 16px;border-radius:21px}
-  .presets{grid-template-columns:1fr 1fr}
-  .preset{min-height:78px;padding:12px}
-  .pro-grid{grid-template-columns:1fr}
-  body.active .pro{display:none}
-  body.active .wrap{padding-bottom:12px}
-  body.active .topbar{display:none}
-  body.active .stage{min-height:calc(100dvh - 24px - var(--bottom))}
-  body.active .time{font-size:min(32vw,170px)}
-}
-@media (max-height:520px) and (orientation:landscape){
-  .topbar{display:none}
-  .wrap{padding-top:10px}
-  .stage{min-height:calc(100dvh - 20px - var(--bottom));padding-top:16px;padding-bottom:16px}
-  .time-wrap{min-height:120px;padding:4px 0}
-  .time{font-size:min(22vw,34vh)}
-  .controls{margin-top:14px}
-  .main-btn,.side-btn{min-height:56px}
-  .sub-controls{display:none}
-  .pips{display:none}
-}
-.settings-gear,.sheet-head,.sheet-fullscreen{display:none}
-@media (max-width:900px){
-  .settings-gear{
-    display:grid;place-items:center;position:fixed;top:12px;left:12px;z-index:60;
-    width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line);
-    border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);
-  }
-  .settings-gear svg{width:25px;height:25px}
-  .settings-gear:active{transform:translateY(1px)}
-  .topbar{padding-left:52px}
-  .mark{display:none}
-  .stage{min-height:calc(100dvh - 96px)}
-  .settings-column{
-    display:none;position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;
-    -webkit-overflow-scrolling:touch;padding:0 16px calc(28px + var(--bottom));
-  }
-  body.settings-open{overflow:hidden}
-  body.settings-open .settings-column{display:block;animation:sheet-in .3s ease}
-  @keyframes sheet-in{from{transform:translateX(-102%)}to{transform:none}}
-  .sheet-fullscreen{display:block;margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
-  .settings-column>*{max-width:680px;margin-left:auto;margin-right:auto}
-  .sheet-head{
-    display:flex;align-items:center;justify-content:space-between;
-    position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 2px 12px;
-  }
-  .sheet-title{font-size:20px;font-weight:900}
-  .sheet-close{
-    display:grid;place-items:center;width:44px;height:44px;padding:0;
-    border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);
-  }
-  .sheet-close svg{width:20px;height:20px}
-}
-@media (max-width:560px){
-  .stage{min-height:calc(100dvh - 68px - var(--bottom))}
-  body.active .stage-head{padding-left:40px}
-}
-@media (max-height:520px) and (orientation:landscape) and (max-width:900px){
-  .stage{min-height:calc(100dvh - 20px - var(--bottom))}
-  .stage-head{padding-left:40px}
-}
-@media (max-width:900px) and (orientation:portrait){
-  .topbar{display:none}
-  .stage{min-height:calc(100dvh - 36px - var(--bottom))}
-  .stage-head{padding-left:40px}
-  .controls{grid-template-columns:1fr;margin-top:20px}
-  #prevBtn,#nextBtn{display:none}
-  .sub-controls{grid-template-columns:1fr;margin-top:10px}
-  #soundBtn,#fullscreenBtn{display:none}
-  #resetBtn{min-height:56px;font-size:16px;color:white;border-color:rgba(255,255,255,.28)}
+@media (orientation:landscape) and (max-height:560px){
+  .set-head{padding-top:10px}
+  .set-title{font-size:24px}
+  .tab{padding:9px 20px;font-size:16px}
+  .card{padding:16px}
+  .field{padding:8px 0}
+  .dial input{font-size:25px;padding:6px 2px}
+  .set-foot{padding-top:8px}
+  .cancel-btn,.save-btn{padding-top:12px;padding-bottom:12px}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .time.urgent{animation:none}
 }
 </style>
 </head>
-<body data-phase="round">
+<body>
 <div class="flash" id="flash" aria-hidden="true"></div>
-<button class="settings-gear" id="settingsGearBtn" type="button" aria-label="設定を開く" aria-expanded="false" aria-controls="settingsColumn" title="設定">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
-</button>
-<main class="wrap">
+
+<main class="app" aria-label="タイマー">
   <header class="topbar">
-    <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="31" fill="none" stroke="#ff4b3e" stroke-width="9"/><path d="M50 38v17l12 8" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/></svg>
-      </div>
-      <div>
-        <h1>FIGHT ROUND TIMER</h1>
-        <p>格闘技・HIIT・サーキット用ラウンドタイマー</p>
-      </div>
-    </div>
-    <div class="free-badge">無料版</div>
+    <button class="circle-btn gear-btn" id="gearBtn" type="button" aria-label="設定を開く" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+    </button>
+    <button class="circle-btn only-landscape" id="resetBtnLand" type="button" aria-label="リセット">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <div class="phase-title" id="phaseTitle">ワークアウト</div>
+    <button class="circle-btn only-portrait" id="resetBtn" type="button" aria-label="リセット">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button class="circle-btn only-landscape" id="playBtnLand" type="button" aria-label="再生">
+      <svg id="playIconLand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+    </button>
   </header>
 
-  <div class="layout">
-    <section class="stage" aria-label="タイマー">
-      <div class="stage-head">
-        <div>
-          <div class="phase-label" id="phaseLabel">ラウンド 1</div>
-          <div class="next-label" id="nextLabel">次：休憩 1:00</div>
-        </div>
-        <div class="round-box">
-          <strong id="roundLabel">1 / 3</strong>
-          <span id="setLabel">残りラウンド 3</span>
-        </div>
-      </div>
+  <section class="time-area" aria-label="残り時間">
+    <div class="time" id="timeDisplay">03:00</div>
+    <div class="round-info" id="roundInfo">ラウンド 1 / 3</div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  </section>
 
-      <div class="time-wrap">
-        <div class="time" id="timeDisplay" aria-label="残り時間 3分">03:00</div>
-      </div>
+  <div class="bottom-tiles">
+    <button class="tile" id="playBtn" type="button" aria-label="再生">
+      <span class="tile-icon">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+      </span>
+      <span class="tile-label" id="playLabel">再生</span>
+    </button>
+    <div class="tile next-tile" aria-label="次のセット">
+      <span class="next-cap">次のセット</span>
+      <span class="next-name" id="nextName">休憩</span>
+    </div>
+    <div class="tile remain-tile" aria-label="残りセット">
+      <span class="remain-num" id="remainNum">3</span>
+      <span class="tile-label">残りセット</span>
+    </div>
+  </div>
 
-      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="meta-row">
-        <span>全体の残り <strong id="totalRemaining">11:05</strong></span>
-        <span id="statusLabel">スタートできます</span>
-      </div>
-      <div class="pips" id="pips" aria-hidden="true"></div>
+  <div class="landscape-bar">
+    <span class="lb-next">次のセット：<strong id="nextNameLand">休憩</strong></span>
+    <span class="lb-round" id="roundInfoLand">ラウンド 1 / 3</span>
+    <span class="lb-remain">残りセット <span class="num" id="remainNumLand">3</span></span>
+  </div>
+  <p class="sr-only" id="liveRegion" aria-live="polite"></p>
+</main>
 
-      <div class="controls">
-        <button class="side-btn" id="prevBtn" type="button" aria-label="前のフェーズへ" disabled>‹</button>
-        <button class="main-btn" id="mainBtn" type="button">▶ スタート</button>
-        <button class="side-btn" id="nextBtn" type="button" aria-label="次のフェーズへ" disabled>›</button>
-      </div>
-      <div class="sub-controls">
-        <button class="ghost-btn" id="resetBtn" type="button">リセット</button>
-        <button class="ghost-btn" id="soundBtn" type="button" aria-pressed="true">音：ON</button>
-        <button class="ghost-btn" id="fullscreenBtn" type="button">全画面</button>
-      </div>
-      <p class="sr-only" id="liveRegion" aria-live="polite"></p>
-    </section>
+<!-- ===== 設定画面 ===== -->
+<section class="settings" id="settings" aria-label="設定">
+  <div class="set-head">
+    <button class="back-btn" id="backBtn" type="button" aria-label="設定を閉じる">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+    </button>
+    <span class="set-title">設定</span>
+    <nav class="tabs" aria-label="設定タブ">
+      <button class="tab active" type="button" data-tab="basic">基本設定</button>
+      <button class="tab" type="button" data-tab="menu">メニュー作成</button>
+      <button class="tab" type="button" data-tab="my">マイタイマー</button>
+      <button class="tab" type="button" data-tab="history">履歴</button>
+    </nav>
+  </div>
+  <p class="set-note" id="setNote">実行中はラウンド・セットの設定を変更できません。リセットしてから変更してください。音と画面カラーは保存できます。</p>
 
-    <div class="settings-column" id="settingsColumn">
-      <div class="sheet-head">
-        <span class="sheet-title">設定</span>
-        <button class="sheet-close" id="settingsCloseBtn" type="button" aria-label="設定を閉じる">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-        </button>
-      </div>
-      <section class="panel" aria-labelledby="presetTitle">
-        <h2 id="presetTitle">ワンタップ・メニュー</h2>
-        <p class="lead">押すだけで設定できます。細かく変えたいときは下の設定を使ってください。</p>
-        <div class="presets" id="presets"></div>
-      </section>
-
-      <section class="panel" aria-labelledby="settingTitle">
-        <h2 id="settingTitle">タイマー設定</h2>
-        <p class="lead" id="settingLead">設定はこの画面ですぐ反映されます。実行中は変更できません。</p>
-        <fieldset id="settingsFieldset">
-          <div class="setting">
-            <div class="setting-head"><span class="label">ラウンド時間</span><span class="setting-value" id="roundValue">3:00</span></div>
-            <div class="stepper-row">
-              <div class="stepper">
-                <button type="button" data-step="roundMin" data-delta="-1" aria-label="ラウンドの分を減らす">−</button>
-                <output id="roundMinOut">3<small>分</small></output>
-                <button type="button" data-step="roundMin" data-delta="1" aria-label="ラウンドの分を増やす">＋</button>
+  <div class="set-body">
+    <!-- 基本設定 -->
+    <div class="tab-panel active" id="panel-basic">
+      <div class="cards">
+        <fieldset id="structureFieldset" style="display:contents">
+          <section class="card" aria-label="ラウンド設定">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.4c3.9 0 6.9 2.7 6.9 6.4 0 2.2-.9 3.9-2.2 5.1.5.6.7 1.3.7 2.1 0 2-1.6 3.5-3.6 3.5H9.2c-.7 1.1-1.9 1.8-3.3 1.8-2 0-3.5-1.5-3.5-3.4 0-1.2.6-2.2 1.5-2.8C3.1 13.9 2.6 12.6 2.6 11 2.6 6.2 6.9 2.4 12.6 2.4z"/></svg></span>ラウンド設定</h3>
+            <div class="field">
+              <label for="in-round">ラウンド時間</label>
+              <div class="dial">
+                <input id="in-round" data-key="roundSec" data-kind="time" inputmode="numeric" value="3:00" aria-label="ラウンド時間（分:秒）">
+                <span class="arrows">
+                  <button type="button" data-step="roundSec" data-delta="5" aria-label="ラウンド時間を5秒増やす">▲</button>
+                  <button type="button" data-step="roundSec" data-delta="-5" aria-label="ラウンド時間を5秒減らす">▼</button>
+                </span>
               </div>
-              <div class="stepper">
-                <button type="button" data-step="roundSecPart" data-delta="-5" aria-label="ラウンドの秒を5秒減らす">−</button>
-                <output id="roundSecOut">00<small>秒</small></output>
-                <button type="button" data-step="roundSecPart" data-delta="5" aria-label="ラウンドの秒を5秒増やす">＋</button>
-              </div>
+              <span class="caption">(0:00～9:59)</span>
             </div>
-          </div>
-
-          <div class="setting">
-            <div class="setting-head"><span class="label">休憩時間</span><span class="setting-value" id="restValue">1:00</span></div>
-            <div class="stepper-row">
-              <div class="stepper">
-                <button type="button" data-step="restMin" data-delta="-1" aria-label="休憩の分を減らす">−</button>
-                <output id="restMinOut">1<small>分</small></output>
-                <button type="button" data-step="restMin" data-delta="1" aria-label="休憩の分を増やす">＋</button>
+            <div class="field">
+              <label for="in-rest">休憩時間</label>
+              <div class="dial">
+                <input id="in-rest" data-key="restSec" data-kind="time" inputmode="numeric" value="1:00" aria-label="休憩時間（分:秒）">
+                <span class="arrows">
+                  <button type="button" data-step="restSec" data-delta="5" aria-label="休憩時間を5秒増やす">▲</button>
+                  <button type="button" data-step="restSec" data-delta="-5" aria-label="休憩時間を5秒減らす">▼</button>
+                </span>
               </div>
-              <div class="stepper">
-                <button type="button" data-step="restSecPart" data-delta="-5" aria-label="休憩の秒を5秒減らす">−</button>
-                <output id="restSecOut">00<small>秒</small></output>
-                <button type="button" data-step="restSecPart" data-delta="5" aria-label="休憩の秒を5秒増やす">＋</button>
+              <span class="caption">(0:00～9:59)</span>
+            </div>
+            <div class="field">
+              <label for="in-rounds">ラウンド数</label>
+              <div class="dial">
+                <input id="in-rounds" data-key="rounds" data-kind="count" inputmode="numeric" value="3" aria-label="ラウンド数">
+                <span class="arrows">
+                  <button type="button" data-step="rounds" data-delta="1" aria-label="ラウンド数を増やす">▲</button>
+                  <button type="button" data-step="rounds" data-delta="-1" aria-label="ラウンド数を減らす">▼</button>
+                </span>
               </div>
+              <span class="caption">(1～99)</span>
             </div>
-          </div>
+          </section>
 
-          <div class="setting">
-            <div class="setting-head"><span class="label">ラウンド数</span><span class="setting-value" id="roundsValue">3R</span></div>
-            <div class="stepper single-stepper">
-              <button type="button" data-step="rounds" data-delta="-1" aria-label="ラウンド数を減らす">−</button>
-              <output id="roundsOut">3<small>ラウンド</small></output>
-              <button type="button" data-step="rounds" data-delta="1" aria-label="ラウンド数を増やす">＋</button>
+          <section class="card" aria-label="セット設定">
+            <h3><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 8l11 6 9-4.9V17h2V8L12 2zM3.6 11.2 12 15.8l8.4-4.6L22 12.1l-10 5.5L2 12.1l1.6-.9zM3.6 15.2 12 19.8l8.4-4.6L22 16.1l-10 5.5L2 16.1l1.6-.9z"/></svg></span>セット設定</h3>
+            <div class="field">
+              <label for="in-sets">セット数</label>
+              <div class="dial">
+                <input id="in-sets" data-key="sets" data-kind="count" inputmode="numeric" value="1" aria-label="セット数">
+                <span class="arrows">
+                  <button type="button" data-step="sets" data-delta="1" aria-label="セット数を増やす">▲</button>
+                  <button type="button" data-step="sets" data-delta="-1" aria-label="セット数を減らす">▼</button>
+                </span>
+              </div>
+              <span class="caption">(1～50)</span>
             </div>
-          </div>
-
-          <div class="setting">
-            <div class="setting-head"><span class="label">準備カウント</span><span class="setting-value" id="prepValue">5秒</span></div>
-            <div class="chips" id="prepChips"></div>
-          </div>
-
-          <div class="setting">
-            <div class="setting-head"><span class="label">終了前ゴング</span><span class="setting-value" id="warnValue">10秒前</span></div>
-            <div class="chips" id="warnChips"></div>
-            <div class="warning" id="warnWarning">終了前ゴングがラウンド時間以上です。この設定では鳴りません。短い秒数を選んでください。</div>
-          </div>
+            <div class="field">
+              <label for="in-setrest">セット間休憩</label>
+              <div class="dial">
+                <input id="in-setrest" data-key="setRestSec" data-kind="time" inputmode="numeric" value="1:00" aria-label="セット間休憩（分:秒）">
+                <span class="arrows">
+                  <button type="button" data-step="setRestSec" data-delta="5" aria-label="セット間休憩を5秒増やす">▲</button>
+                  <button type="button" data-step="setRestSec" data-delta="-5" aria-label="セット間休憩を5秒減らす">▼</button>
+                </span>
+              </div>
+              <span class="caption">(0:00～9:59)</span>
+            </div>
+            <div class="field">
+              <label for="in-prep">準備カウント</label>
+              <div class="dial">
+                <input id="in-prep" data-key="prepSec" data-kind="sec" inputmode="numeric" value="5" aria-label="準備カウント（秒）">
+                <span class="unit">秒</span>
+                <span class="arrows">
+                  <button type="button" data-step="prepSec" data-delta="1" aria-label="準備カウントを増やす">▲</button>
+                  <button type="button" data-step="prepSec" data-delta="-1" aria-label="準備カウントを減らす">▼</button>
+                </span>
+              </div>
+              <span class="caption">(0～30秒)</span>
+            </div>
+            <p class="lead" style="color:var(--muted);font-size:13px;line-height:1.65;margin:14px 0 0" id="summaryText"></p>
+          </section>
         </fieldset>
 
-        <div class="summary" aria-label="合計">
-          <div><span>合計時間</span><strong id="summaryTotal">11:05</strong></div>
-          <div><span>運動時間</span><strong id="summaryWork">9:00</strong></div>
-          <div><span>休憩時間</span><strong id="summaryRest">2:00</strong></div>
-        </div>
-      </section>
+        <section class="card" aria-label="サウンド・表示設定">
+          <h3><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>サウンド・表示設定</h3>
+          <div class="field">
+            <label for="warnSelect">ゴング音を鳴らすタイミング</label>
+            <select id="warnSelect" class="warn-select">
+              <option value="0">なし</option>
+              <option value="3" selected>残り 3 秒</option>
+              <option value="5">残り 5 秒</option>
+              <option value="10">残り 10 秒</option>
+              <option value="30">残り 30 秒</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gongSelect">ゴング音</label>
+            <select id="gongSelect">
+              <option value="classic">クラシック</option>
+              <option value="bell">ベル</option>
+              <option value="electronic">電子音</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="flabel">画面フラッシュ</span>
+            <button class="switch" id="flashSwitch" type="button" aria-pressed="true" aria-label="画面フラッシュ">ON</button>
+          </div>
+          <div class="field">
+            <span class="flabel">振動</span>
+            <button class="switch" id="vibrateSwitch" type="button" aria-pressed="true" aria-label="振動">ON</button>
+          </div>
+          <div class="volume-row">
+            <label for="volume">音量</label>
+            <input id="volume" type="range" min="0" max="100" value="85">
+            <output id="volumeOut">85%</output>
+          </div>
+          <div class="test-row">
+            <button class="sub-btn" id="testSoundBtn" type="button">ゴングをテスト</button>
+            <button class="sub-btn" id="fullscreenBtn" type="button">全画面表示</button>
+          </div>
 
-      <section class="panel" aria-labelledby="soundTitle">
-        <h2 id="soundTitle">音・振動・画面</h2>
-        <p class="lead">スマホでは、最初にサウンドテストを押すと音が出やすくなります。</p>
-        <div class="toggle-grid">
-          <button class="toggle" id="toggleSound" type="button" aria-pressed="true">ゴング音</button>
-          <button class="toggle" id="toggleVibrate" type="button" aria-pressed="true">振動</button>
-          <button class="toggle" id="toggleFlash" type="button" aria-pressed="true">画面フラッシュ</button>
+          <div class="color-head">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10c.93 0 1.65-.73 1.65-1.65 0-.44-.18-.84-.44-1.13-.25-.29-.44-.67-.44-1.12 0-.93.73-1.65 1.65-1.65H17c2.76 0 5-2.24 5-5C22 6.49 17.51 2 12 2zM6.5 12c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            画面カラーのカスタマイズ
+          </div>
+          <div class="color-grid">
+            <label class="clabel" for="colorWork">ワークアウト（ラウンド）</label>
+            <input type="color" id="colorWork" data-color="work" value="#ff202e">
+            <button class="reset-colors" id="resetColorsBtn" type="button">初期カラー<br>に戻す</button>
+            <label class="clabel" for="colorRest">インターバル（休憩）</label>
+            <input type="color" id="colorRest" data-color="rest" value="#3dff00">
+            <label class="clabel" for="colorPrep">開始前（準備）</label>
+            <input type="color" id="colorPrep" data-color="prep" value="#ffd400">
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- メニュー作成 -->
+    <div class="tab-panel" id="panel-menu">
+      <section class="panel-box">
+        <h3>ワンタップ・メニュー</h3>
+        <p class="lead">押すだけで設定できます。実行中は変更できません。</p>
+        <div class="preset-grid" id="presets"></div>
+      </section>
+      <section class="panel-box">
+        <h3>今の設定でメニューを作る</h3>
+        <p class="lead">基本設定の内容に名前を付けて、マイタイマーに保存します。</p>
+        <div class="create-row">
+          <input type="text" id="menuName" maxlength="30" placeholder="メニュー名（例：朝の追い込み）" aria-label="メニュー名">
+          <button class="create-btn" id="createMenuBtn" type="button">マイタイマーに保存</button>
         </div>
-        <div class="volume-row">
-          <label for="volume">音量</label>
-          <input id="volume" type="range" min="0" max="100" value="85">
-          <output id="volumeOut">85%</output>
-        </div>
-        <button class="test-btn" id="testSoundBtn" type="button">ゴングをテストする</button>
-        <button class="test-btn sheet-fullscreen" id="fullscreenBtnSheet" type="button">全画面表示</button>
+        <p class="lead" id="createMsg" style="margin:12px 0 0"></p>
+      </section>
+      <section class="panel-box">
+        <h3>無料版について</h3>
+        <p class="lead">定番メニュー、カスタム設定、セット、ゴング音、画面カラー、全画面表示まで無料で使えます。スマホのブラウザで開いてホーム画面に追加すると、アプリのように起動できます。</p>
+        <button class="sub-btn" id="downloadBtn" type="button" style="padding:13px 22px">この無料版HTMLをダウンロード</button>
+      </section>
+    </div>
+
+    <!-- マイタイマー -->
+    <div class="tab-panel" id="panel-my">
+      <section class="panel-box">
+        <h3>マイタイマー</h3>
+        <p class="lead">メニュー作成で保存したタイマーです。この画面を開いている間だけ保持されます。</p>
+        <div id="myList"></div>
+      </section>
+    </div>
+
+    <!-- 履歴 -->
+    <div class="tab-panel" id="panel-history">
+      <section class="panel-box">
+        <h3>履歴</h3>
+        <p class="lead">最後まで終わったトレーニングがここに残ります。この画面を開いている間だけ保持されます。</p>
+        <div id="historyList"></div>
       </section>
     </div>
   </div>
 
-  <section class="pro" aria-labelledby="proTitle">
-    <div class="pro-grid">
-      <div>
-        <h2 id="proTitle">無料版で、まず使ってください</h2>
-        <p>定番メニュー、カスタム設定、ゴング音、準備カウント、終了前ゴング、全画面表示まで無料で使えます。スマホのブラウザで開いて、ホーム画面に追加するとアプリのように起動できます。</p>
-        <button class="download-btn" id="downloadBtn" type="button">この無料版HTMLをダウンロード</button>
-        <p class="small-note">ダウンロードしたファイルは、ブラウザで開くだけで使えます。BOOTHなどで配布するときにも使える形です。</p>
-      </div>
-      <div>
-        <h2>PRO版で追加予定</h2>
-        <ul>
-          <li>マイタイマーを無制限に保存</li>
-          <li>練習履歴と週間グラフ</li>
-          <li>画面カラーの保存</li>
-          <li>セット数・セット間休憩</li>
-          <li>音声カウントダウン</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-</main>
+  <div class="set-foot" id="setFoot">
+    <button class="cancel-btn" id="cancelBtn" type="button">キャンセル</button>
+    <button class="save-btn" id="saveBtn" type="button">保存</button>
+  </div>
+</section>
 
 <script>
 (function(){
   "use strict";
+  var DEFAULT_COLORS={work:"#ff202e",rest:"#3dff00",prep:"#ffd400"};
   var presets=[
-    {id:"basic",name:"基本 3分×3R",detail:"休憩1分・ボクシング／キック",round:180,rest:60,rounds:3,prep:5,warn:10},
-    {id:"ama",name:"アマ試合 2分×3R",detail:"休憩1分・試合形式",round:120,rest:60,rounds:3,prep:5,warn:10},
-    {id:"mma",name:"MMA 5分×3R",detail:"休憩1分・総合格闘技",round:300,rest:60,rounds:3,prep:5,warn:10},
-    {id:"pro5",name:"5ラウンド 3分×5R",detail:"休憩1分・追い込み",round:180,rest:60,rounds:5,prep:5,warn:10},
-    {id:"tabata",name:"タバタ 20秒×8",detail:"休憩10秒・HIIT",round:20,rest:10,rounds:8,prep:5,warn:0},
-    {id:"circuit",name:"サーキット 40秒×6",detail:"休憩20秒・筋トレ",round:40,rest:20,rounds:6,prep:5,warn:5}
+    {id:"basic",name:"基本 3分×3R",detail:"休憩1分・ボクシング／キック",round:180,rest:60,rounds:3,sets:1,setRest:60,prep:5,warn:3},
+    {id:"ama",name:"アマ試合 2分×3R",detail:"休憩1分・試合形式",round:120,rest:60,rounds:3,sets:1,setRest:60,prep:5,warn:3},
+    {id:"mma",name:"MMA 5分×3R",detail:"休憩1分・総合格闘技",round:300,rest:60,rounds:3,sets:1,setRest:60,prep:5,warn:3},
+    {id:"pro5",name:"5ラウンド 3分×5R",detail:"休憩1分・追い込み",round:180,rest:60,rounds:5,sets:1,setRest:60,prep:5,warn:3},
+    {id:"tabata",name:"タバタ 20秒×8",detail:"休憩10秒・HIIT",round:20,rest:10,rounds:8,sets:1,setRest:60,prep:5,warn:0},
+    {id:"circuit",name:"サーキット 40秒×6",detail:"休憩20秒・筋トレ",round:40,rest:20,rounds:6,sets:1,setRest:60,prep:5,warn:3}
   ];
-  var settings={roundSec:180,restSec:60,rounds:3,prepSec:5,warnSec:10,volume:.85,sound:true,vibrate:true,flash:true};
+  var settings={
+    roundSec:180,restSec:60,rounds:3,sets:1,setRestSec:60,prepSec:5,
+    warnSec:3,gongType:"classic",volume:.85,vibrate:true,flash:true,
+    colors:{work:DEFAULT_COLORS.work,rest:DEFAULT_COLORS.rest,prep:DEFAULT_COLORS.prep}
+  };
+  var draft=null,myTimers=[],history=[];
   var queue=[],idx=0,status="idle",remainingMs=0,endAt=0,timerId=null,lastWhole=null,warned=false,wakeLock=null,audioCtx=null;
 
   function $(id){return document.getElementById(id)}
   function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+  function clone(o){return JSON.parse(JSON.stringify(o))}
   function fmt(sec){
     sec=Math.max(0,Math.ceil(sec));
-    var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
-    if(h>0)return h+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    var m=Math.floor(sec/60),s=sec%60;
     return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
   }
   function fmtShort(sec){
     sec=Math.max(0,Math.round(sec));
-    var m=Math.floor(sec/60),s=sec%60;
-    return m+":"+String(s).padStart(2,"0");
+    return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
   }
+  function isActive(){return status==="running"||status==="paused"}
+
   function buildQueue(){
     queue=[];
-    if(settings.prepSec>0)queue.push({type:"prep",round:1,duration:settings.prepSec});
-    for(var r=1;r<=settings.rounds;r++){
-      queue.push({type:"round",round:r,duration:settings.roundSec});
-      if(r<settings.rounds && settings.restSec>0)queue.push({type:"rest",round:r,duration:settings.restSec});
+    if(settings.prepSec>0)queue.push({type:"prep",round:1,set:1,duration:settings.prepSec});
+    for(var s=1;s<=settings.sets;s++){
+      for(var r=1;r<=settings.rounds;r++){
+        queue.push({type:"round",round:r,set:s,duration:settings.roundSec});
+        if(r<settings.rounds&&settings.restSec>0)queue.push({type:"rest",round:r,set:s,duration:settings.restSec});
+      }
+      if(s<settings.sets&&settings.setRestSec>0)queue.push({type:"setRest",round:settings.rounds,set:s,duration:settings.setRestSec});
     }
   }
-  function phaseName(p){
+  function currentPhase(){return queue[idx]||null}
+  function phaseTitle(p){
+    if(status==="finished")return "終了";
+    if(!p||status==="idle")return "ワークアウト";
+    if(p.type==="prep")return "準備";
+    if(p.type==="rest"||p.type==="setRest")return "休憩";
+    return "ワークアウト";
+  }
+  function phaseShort(p){
     if(!p)return "終了";
     if(p.type==="prep")return "準備";
     if(p.type==="rest")return "休憩";
-    return "ラウンド "+p.round;
+    if(p.type==="setRest")return "セット間休憩";
+    return "ワークアウト";
   }
-  function totalQueueSec(){return queue.reduce(function(a,p){return a+p.duration},0)}
-  function futureSec(){
-    var sum=0;
-    for(var i=idx+1;i<queue.length;i++)sum+=queue[i].duration;
-    return sum;
-  }
-  function currentPhase(){return queue[idx]||null}
-
-  function renderPresets(){
-    var box=$("presets");box.innerHTML="";
-    presets.forEach(function(p){
-      var b=document.createElement("button");
-      b.type="button";b.className="preset";
-      if(p.round===settings.roundSec&&p.rest===settings.restSec&&p.rounds===settings.rounds)b.classList.add("active");
-      b.innerHTML="<strong></strong><span></span>";
-      b.querySelector("strong").textContent=p.name;
-      b.querySelector("span").textContent=p.detail;
-      b.addEventListener("click",function(){
-        if(status==="running"||status==="paused")return;
-        settings.roundSec=p.round;settings.restSec=p.rest;settings.rounds=p.rounds;settings.prepSec=p.prep;settings.warnSec=p.warn;
-        resetTimer();renderAll();
-      });
-      box.appendChild(b);
-    });
-  }
-  function renderChips(){
-    makeChips($("prepChips"),[0,3,5,10],settings.prepSec,function(v){return v===0?"なし":v+"秒"},function(v){settings.prepSec=v;resetTimer();renderAll()});
-    makeChips($("warnChips"),[0,5,10,30],settings.warnSec,function(v){return v===0?"なし":v+"秒前"},function(v){settings.warnSec=v;renderAll()});
-  }
-  function makeChips(box,values,current,label,onPick){
-    box.innerHTML="";
-    values.forEach(function(v){
-      var b=document.createElement("button");
-      b.type="button";b.className="chip"+(v===current?" active":"");b.textContent=label(v);
-      b.setAttribute("aria-pressed",v===current?"true":"false");
-      b.addEventListener("click",function(){if(status!=="running"&&status!=="paused")onPick(v)});
-      box.appendChild(b);
-    });
-  }
-  function renderSettings(){
-    $("roundValue").textContent=fmtShort(settings.roundSec);
-    $("restValue").textContent=fmtShort(settings.restSec);
-    $("roundsValue").textContent=settings.rounds+"R";
-    $("prepValue").textContent=settings.prepSec===0?"なし":settings.prepSec+"秒";
-    $("warnValue").textContent=settings.warnSec===0?"なし":settings.warnSec+"秒前";
-    $("roundMinOut").innerHTML=Math.floor(settings.roundSec/60)+"<small>分</small>";
-    $("roundSecOut").innerHTML=String(settings.roundSec%60).padStart(2,"0")+"<small>秒</small>";
-    $("restMinOut").innerHTML=Math.floor(settings.restSec/60)+"<small>分</small>";
-    $("restSecOut").innerHTML=String(settings.restSec%60).padStart(2,"0")+"<small>秒</small>";
-    $("roundsOut").innerHTML=settings.rounds+"<small>ラウンド</small>";
-    $("warnWarning").classList.toggle("show",settings.warnSec>=settings.roundSec&&settings.warnSec>0);
-    var work=settings.roundSec*settings.rounds;
-    var rest=settings.restSec*Math.max(0,settings.rounds-1);
-    $("summaryTotal").textContent=fmtShort(work+rest+settings.prepSec);
-    $("summaryWork").textContent=fmtShort(work);
-    $("summaryRest").textContent=fmtShort(rest);
-    $("settingsFieldset").disabled=(status==="running"||status==="paused");
-    $("settingLead").textContent=(status==="running"||status==="paused")
-      ?"実行中は設定を変更できません。変えるときはリセットしてください。"
-      :"設定はこの画面ですぐ反映されます。実行中は変更できません。";
-  }
-  function renderPips(){
-    var box=$("pips");box.innerHTML="";
+  function phaseColorKey(){
+    if(status==="finished")return "rest";
+    if(status==="idle")return "work";
     var p=currentPhase();
-    var currentRound=p?p.round:settings.rounds;
-    for(var r=1;r<=settings.rounds;r++){
-      var d=document.createElement("div");d.className="pip";
-      if(status==="finished"||r<currentRound||(p&&p.type==="rest"&&r===p.round))d.classList.add("done");
-      else if(r===currentRound&&(status==="running"||status==="paused"))d.classList.add("current");
-      box.appendChild(d);
+    if(!p)return "work";
+    if(p.type==="prep")return "prep";
+    if(p.type==="rest"||p.type==="setRest")return "rest";
+    return "work";
+  }
+  function nextPhase(){
+    if(status==="finished")return null;
+    if(status==="idle"){
+      for(var i=0;i<queue.length;i++)if(queue[i].type==="round")return queue[i+1]||null;
+      return null;
+    }
+    return queue[idx+1]||null;
+  }
+  function remainingSets(){
+    if(status==="finished")return 0;
+    var n=0;
+    for(var i=(status==="idle"?0:idx);i<queue.length;i++)if(queue[i].type==="round")n++;
+    return n;
+  }
+  function luminance(hex){
+    var c=hex.replace("#","");
+    if(c.length===3)c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+    var r=parseInt(c.substr(0,2),16)/255,g=parseInt(c.substr(2,2),16)/255,b=parseInt(c.substr(4,2),16)/255;
+    return .2126*r+.7152*g+.0722*b;
+  }
+  function applyPhaseColor(){
+    var color=settings.colors[phaseColorKey()];
+    var lum=luminance(color);
+    document.documentElement.style.setProperty("--phase",color);
+    document.documentElement.style.setProperty("--on-phase",lum<.08?"#fff":"#000");
+    document.documentElement.style.setProperty("--on-phase-tile",lum<.34?"#fff":"#000");
+  }
+
+  var fitKey="";
+  function fitTime(){
+    var el=$("timeDisplay"),area=el.parentElement;
+    var key=el.textContent.length+"|"+area.clientWidth+"|"+area.clientHeight;
+    if(key===fitKey)return;
+    fitKey=key;
+    el.style.transform="none";
+    var avail=area.clientWidth-18;
+    var w=el.getBoundingClientRect().width;
+    if(w>0){
+      var scale=clamp(avail/w,.4,1.15);
+      el.style.transform="scaleX("+scale+")";
     }
   }
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitKey="";renderTimer()});
+  window.addEventListener("resize",function(){fitKey="";renderTimer()});
+  var PLAY_PATH="M7 4.5v15l13-7.5z";
+  var PAUSE_PATH="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z";
   function renderTimer(){
+    applyPhaseColor();
     var p=currentPhase();
-    var phaseType=status==="finished"?"finished":status==="idle"?"round":(p?p.type:"round");
-    document.body.dataset.phase=phaseType;
-    document.body.classList.toggle("active",status==="running"||status==="paused");
-    if(status==="finished"){
-      $("phaseLabel").textContent="終了";
-      $("nextLabel").textContent="おつかれさまでした";
-      $("roundLabel").textContent=settings.rounds+" / "+settings.rounds;
-      $("setLabel").textContent="全ラウンド完了";
-      $("timeDisplay").textContent="00:00";
-      $("timeDisplay").classList.remove("urgent");
-      $("progressFill").style.width="100%";
-      $("totalRemaining").textContent="00:00";
-      $("statusLabel").textContent="完了";
-      $("mainBtn").textContent="↻ もう一度";
-    }else if(status==="idle"){
-      $("phaseLabel").textContent="ラウンド 1";
-      $("nextLabel").textContent=settings.prepSec>0?("準備 "+settings.prepSec+"秒のあと開始"):"すぐ開始";
-      $("roundLabel").textContent="1 / "+settings.rounds;
-      $("setLabel").textContent="残りラウンド "+settings.rounds;
-      $("timeDisplay").textContent=fmt(settings.roundSec);
-      $("timeDisplay").setAttribute("aria-label","ラウンド時間 "+fmt(settings.roundSec));
-      $("timeDisplay").classList.remove("urgent");
-      $("progressFill").style.width="0%";
-      $("totalRemaining").textContent=fmt(totalQueueSec());
-      $("statusLabel").textContent="スタートできます";
-      $("mainBtn").textContent="▶ スタート";
-    }else if(p){
-      $("phaseLabel").textContent=phaseName(p);
-      var next=queue[idx+1];
-      $("nextLabel").textContent=next?("次："+phaseName(next)+" "+fmtShort(next.duration)):"次：終了";
-      var displayRound=p.type==="rest"?Math.min(settings.rounds,p.round+1):p.round;
-      $("roundLabel").textContent=displayRound+" / "+settings.rounds;
-      var remainRounds=p.type==="rest"?settings.rounds-p.round:settings.rounds-p.round+1;
-      $("setLabel").textContent="残りラウンド "+remainRounds;
-      var remainSec=remainingMs/1000;
-      $("timeDisplay").textContent=fmt(remainSec);
-      $("timeDisplay").setAttribute("aria-label","残り時間 "+fmt(remainSec));
-      $("timeDisplay").classList.toggle("urgent",remainSec<=10&&status!=="idle");
-      var progress=p.duration?clamp(1-(remainingMs/(p.duration*1000)),0,1):0;
-      $("progressFill").style.width=(progress*100)+"%";
-      $("totalRemaining").textContent=fmt(remainSec+futureSec());
-      $("statusLabel").textContent=status==="running"?"実行中":status==="paused"?"一時停止中":"スタートできます";
-      $("mainBtn").textContent=status==="running"?"❚❚ 一時停止":status==="paused"?"▶ 再開":"▶ スタート";
-    }
-    $("prevBtn").disabled=!(status==="running"||status==="paused")||idx===0;
-    $("nextBtn").disabled=!(status==="running"||status==="paused");
-    $("soundBtn").textContent=settings.sound?"音：ON":"音：OFF";
-    $("soundBtn").setAttribute("aria-pressed",settings.sound?"true":"false");
-    renderPips();
-  }
-  function renderToggles(){
-    $("toggleSound").setAttribute("aria-pressed",settings.sound?"true":"false");
-    $("toggleVibrate").setAttribute("aria-pressed",settings.vibrate?"true":"false");
-    $("toggleFlash").setAttribute("aria-pressed",settings.flash?"true":"false");
-    $("volume").value=Math.round(settings.volume*100);
-    $("volumeOut").textContent=Math.round(settings.volume*100)+"%";
-  }
-  function renderAll(){renderPresets();renderChips();renderSettings();renderToggles();renderTimer()}
+    $("phaseTitle").textContent=phaseTitle(p);
+    var next=nextPhase();
+    var nextText=status==="finished"?"完了":phaseShort(next);
+    $("nextName").textContent=nextText;
+    $("nextNameLand").textContent=nextText;
+    var remain=remainingSets();
+    $("remainNum").textContent=remain;
+    $("remainNumLand").textContent=remain;
 
+    var round=1,set=1;
+    if(status==="finished"){round=settings.rounds;set=settings.sets}
+    else if(p&&status!=="idle"){
+      set=p.set;
+      round=p.type==="rest"?Math.min(settings.rounds,p.round+1):p.round;
+      if(p.type==="setRest")round=1;
+    }
+    var info="ラウンド "+round+" / "+settings.rounds;
+    if(settings.sets>1)info+="　セット "+set+" / "+settings.sets;
+    $("roundInfo").textContent=info;
+    $("roundInfoLand").textContent=info;
+
+    var remainSec,progress=0;
+    if(status==="finished"){remainSec=0;progress=1}
+    else if(status==="idle"){remainSec=settings.roundSec;progress=0}
+    else{
+      remainSec=remainingMs/1000;
+      progress=p&&p.duration?clamp(1-remainingMs/(p.duration*1000),0,1):0;
+    }
+    $("timeDisplay").textContent=fmt(remainSec);
+    $("timeDisplay").setAttribute("aria-label","残り時間 "+fmt(remainSec));
+    $("timeDisplay").classList.toggle("urgent",status==="running"&&remainSec<=3.05&&remainSec>0);
+    fitTime();
+    $("progressFill").style.width=(progress*100)+"%";
+
+    var running=status==="running";
+    var label=running?"一時停止":status==="paused"?"再開":status==="finished"?"もう一度":"再生";
+    $("playLabel").textContent=label;
+    $("playBtn").setAttribute("aria-label",label);
+    $("playBtnLand").setAttribute("aria-label",label);
+    var path=running?PAUSE_PATH:PLAY_PATH;
+    $("playIcon").innerHTML='<path d="'+path+'"/>';
+    $("playIconLand").innerHTML='<path d="'+path+'"/>';
+  }
+
+  /* ===== 音 ===== */
   function ensureAudio(){
     if(!audioCtx){
       var AC=window.AudioContext||window.webkitAudioContext;
@@ -586,64 +675,85 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
     if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
     return audioCtx;
   }
-  function tone(freq,duration,delay,type,gainValue){
-    if(!settings.sound)return;
+  function tone(freq,duration,delay,type,gainValue,volume){
     var ctx=ensureAudio();if(!ctx)return;
     var start=ctx.currentTime+(delay||0);
     var osc=ctx.createOscillator(),gain=ctx.createGain();
     osc.type=type||"sine";osc.frequency.setValueAtTime(freq,start);
-    gain.gain.setValueAtTime(0.0001,start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(.0001,settings.volume*(gainValue||.5)),start+.015);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*(gainValue||.5)),start+.015);
     gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
     osc.connect(gain);gain.connect(ctx.destination);
     osc.start(start);osc.stop(start+duration+.05);
   }
-  function gong(times){
-    if(!settings.sound)return;
+  function gong(times,type,volume){
     ensureAudio();
+    type=type||settings.gongType;
+    volume=volume==null?settings.volume:volume;
     for(var i=0;i<(times||1);i++){
       var d=i*.48;
-      tone(196,1.15,d,"sine",.72);
-      tone(294,.9,d,"sine",.34);
-      tone(392,.72,d,"triangle",.22);
-      tone(587,.45,d,"sine",.12);
+      if(type==="bell"){
+        tone(880,1.4,d,"sine",.5,volume);
+        tone(1318,1.1,d,"sine",.3,volume);
+        tone(1760,.8,d,"sine",.18,volume);
+      }else if(type==="electronic"){
+        tone(1046,.22,d,"square",.28,volume);
+        tone(1046,.22,d+.3,"square",.28,volume);
+        tone(1568,.4,d+.6,"square",.3,volume);
+      }else{
+        tone(196,1.15,d,"sine",.72,volume);
+        tone(294,.9,d,"sine",.34,volume);
+        tone(392,.72,d,"triangle",.22,volume);
+        tone(587,.45,d,"sine",.12,volume);
+      }
     }
   }
   function beep(final){
-    tone(final?1320:880,final?.28:.14,0,"sine",final?.55:.38);
+    tone(final?1320:880,final?.28:.14,0,"sine",final?.55:.38,settings.volume);
   }
-  function vibrate(pattern){
-    if(settings.vibrate&&navigator.vibrate)navigator.vibrate(pattern);
-  }
+  function vibrate(pattern){if(settings.vibrate&&navigator.vibrate)navigator.vibrate(pattern)}
   function flashScreen(){
     if(!settings.flash)return;
     var f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
   }
   function announce(text){$("liveRegion").textContent=text}
 
+  /* ===== タイマー本体 ===== */
   function enterPhase(playSound){
     var p=currentPhase();if(!p)return;
     remainingMs=p.duration*1000;
     lastWhole=null;warned=false;
     if(status==="running")endAt=Date.now()+remainingMs;
-    announce(phaseName(p)+"を開始");
+    announce(phaseShort(p)+"を開始");
     if(playSound){
       if(p.type==="round"){gong(1);vibrate([180,60,180]);flashScreen()}
-      else if(p.type==="rest"){gong(1);vibrate(220);flashScreen()}
+      else if(p.type==="rest"||p.type==="setRest"){gong(1);vibrate(220);flashScreen()}
       else{beep(false);vibrate(80)}
     }
     renderTimer();
+  }
+  function summaryOf(s){
+    return fmtShort(s.roundSec)+"×"+s.rounds+"R・休憩"+fmtShort(s.restSec)+
+      (s.sets>1?"・"+s.sets+"セット（セット間"+fmtShort(s.setRestSec)+"）":"");
+  }
+  function totalSec(s){
+    return s.prepSec+(s.roundSec*s.rounds+s.restSec*Math.max(0,s.rounds-1))*s.sets+s.setRestSec*Math.max(0,s.sets-1);
   }
   function finish(){
     status="finished";remainingMs=0;stopLoop();releaseWakeLock();
     gong(3);vibrate([260,90,260,90,420]);flashScreen();
     announce("終了しました");
-    renderAll();
+    history.unshift({
+      when:new Date(),
+      detail:summaryOf(settings),
+      total:fmtShort(totalSec(settings))
+    });
+    renderHistory();renderTimer();
   }
   function advance(){
     idx++;
     if(idx>=queue.length){finish();return}
-    enterPhase(true);renderSettings();
+    enterPhase(true);
   }
   function tick(){
     if(status!=="running")return;
@@ -666,9 +776,7 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
     if(!("wakeLock" in navigator))return;
     navigator.wakeLock.request("screen").then(function(lock){wakeLock=lock}).catch(function(){});
   }
-  function releaseWakeLock(){
-    if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null}
-  }
+  function releaseWakeLock(){if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null}}
   function startTimer(){
     ensureAudio();
     if(status==="finished"||status==="idle"){
@@ -678,94 +786,224 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
     }else if(status==="paused"){
       status="running";endAt=Date.now()+remainingMs;
     }
-    requestWakeLock();startLoop();renderAll();
+    requestWakeLock();startLoop();renderTimer();
   }
   function pauseTimer(){
     if(status!=="running")return;
     remainingMs=Math.max(0,endAt-Date.now());
-    status="paused";stopLoop();releaseWakeLock();renderAll();
+    status="paused";stopLoop();releaseWakeLock();renderTimer();
   }
   function resetTimer(){
     stopLoop();releaseWakeLock();
     buildQueue();idx=0;status="idle";lastWhole=null;warned=false;
     remainingMs=queue.length?queue[0].duration*1000:0;
+    renderTimer();
   }
+  function togglePlay(){if(status==="running")pauseTimer();else startTimer()}
+  $("playBtn").addEventListener("click",togglePlay);
+  $("playBtnLand").addEventListener("click",togglePlay);
+  $("resetBtn").addEventListener("click",resetTimer);
+  $("resetBtnLand").addEventListener("click",resetTimer);
 
-  $("mainBtn").addEventListener("click",function(){
-    if(status==="running")pauseTimer();else startTimer();
+  /* ===== 設定画面 ===== */
+  var LIMITS={
+    roundSec:[5,599],restSec:[0,599],setRestSec:[0,599],
+    rounds:[1,99],sets:[1,50],prepSec:[0,30]
+  };
+  function dialValue(key){
+    var v=draft[key];
+    if(key==="roundSec"||key==="restSec"||key==="setRestSec")return fmtShort(v);
+    return String(v);
+  }
+  function renderDraft(){
+    document.querySelectorAll(".dial input").forEach(function(input){
+      input.value=dialValue(input.getAttribute("data-key"));
+    });
+    $("warnSelect").value=String(draft.warnSec);
+    $("gongSelect").value=draft.gongType;
+    setSwitch($("flashSwitch"),draft.flash);
+    setSwitch($("vibrateSwitch"),draft.vibrate);
+    $("volume").value=Math.round(draft.volume*100);
+    $("volumeOut").textContent=Math.round(draft.volume*100)+"%";
+    $("colorWork").value=draft.colors.work;
+    $("colorRest").value=draft.colors.rest;
+    $("colorPrep").value=draft.colors.prep;
+    $("summaryText").textContent="合計 "+fmtShort(totalSec(draft))+"（準備"+draft.prepSec+"秒を含む）";
+    $("structureFieldset").disabled=isActive();
+    $("setNote").classList.toggle("show",isActive());
+    renderPresets();renderMyTimers();
+  }
+  function setSwitch(btn,on){
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.textContent=on?"ON":"OFF";
+  }
+  function openSettings(){
+    draft=clone(settings);
+    renderDraft();
+    document.body.classList.add("settings-open");
+    $("gearBtn").setAttribute("aria-expanded","true");
+    $("backBtn").focus();
+  }
+  function closeSettings(){
+    document.body.classList.remove("settings-open");
+    $("gearBtn").setAttribute("aria-expanded","false");
+    $("gearBtn").focus();
+  }
+  $("gearBtn").addEventListener("click",openSettings);
+  $("backBtn").addEventListener("click",closeSettings);
+  $("cancelBtn").addEventListener("click",closeSettings);
+  $("saveBtn").addEventListener("click",function(){
+    var active=isActive();
+    settings=clone(draft);
+    closeSettings();
+    if(active)renderTimer();else resetTimer();
   });
-  $("resetBtn").addEventListener("click",function(){resetTimer();renderAll()});
-  $("prevBtn").addEventListener("click",function(){
-    if(idx<=0)return;idx--;enterPhase(false);renderSettings();
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&document.body.classList.contains("settings-open"))closeSettings();
   });
-  $("nextBtn").addEventListener("click",function(){
-    if(status!=="running"&&status!=="paused")return;
-    idx++;
-    if(idx>=queue.length){finish();return}
-    enterPhase(status==="running");renderSettings();
+
+  document.querySelectorAll(".tab").forEach(function(tab){
+    tab.addEventListener("click",function(){
+      document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("active",t===tab)});
+      document.querySelectorAll(".tab-panel").forEach(function(p){
+        p.classList.toggle("active",p.id==="panel-"+tab.getAttribute("data-tab"));
+      });
+      $("setFoot").classList.toggle("hidden",tab.getAttribute("data-tab")!=="basic");
+    });
   });
+
   document.querySelectorAll("[data-step]").forEach(function(btn){
     btn.addEventListener("click",function(){
-      if(status==="running"||status==="paused")return;
+      if(!draft||isActive())return;
       var key=btn.getAttribute("data-step"),delta=parseInt(btn.getAttribute("data-delta"),10);
-      if(key==="roundMin")settings.roundSec=clamp(settings.roundSec+delta*60,5,599);
-      if(key==="roundSecPart")settings.roundSec=clamp(settings.roundSec+delta,5,599);
-      if(key==="restMin")settings.restSec=clamp(settings.restSec+delta*60,0,599);
-      if(key==="restSecPart")settings.restSec=clamp(settings.restSec+delta,0,599);
-      if(key==="rounds")settings.rounds=clamp(settings.rounds+delta,1,30);
-      resetTimer();renderAll();
+      draft[key]=clamp(draft[key]+delta,LIMITS[key][0],LIMITS[key][1]);
+      renderDraft();
     });
   });
-  function bindToggle(id,key){
-    $(id).addEventListener("click",function(){
-      settings[key]=!settings[key];
-      if(key==="sound"&&settings.sound)ensureAudio();
-      renderToggles();renderTimer();
+  document.querySelectorAll(".dial input").forEach(function(input){
+    input.addEventListener("change",function(){
+      if(!draft)return;
+      var key=input.getAttribute("data-key"),kind=input.getAttribute("data-kind");
+      var raw=input.value.trim(),value;
+      if(kind==="time"){
+        var parts=raw.split(":");
+        if(parts.length===2)value=(parseInt(parts[0],10)||0)*60+(parseInt(parts[1],10)||0);
+        else value=(parseFloat(raw)||0)*60;
+      }else{
+        value=parseInt(raw,10)||0;
+      }
+      draft[key]=clamp(Math.round(value),LIMITS[key][0],LIMITS[key][1]);
+      renderDraft();
     });
-  }
-  bindToggle("toggleSound","sound");
-  bindToggle("toggleVibrate","vibrate");
-  bindToggle("toggleFlash","flash");
-  $("soundBtn").addEventListener("click",function(){
-    settings.sound=!settings.sound;
-    if(settings.sound)ensureAudio();
-    renderToggles();renderTimer();
+    input.addEventListener("focus",function(){input.select()});
   });
+
+  $("warnSelect").addEventListener("change",function(e){draft.warnSec=parseInt(e.target.value,10)});
+  $("gongSelect").addEventListener("change",function(e){draft.gongType=e.target.value});
+  $("flashSwitch").addEventListener("click",function(){draft.flash=!draft.flash;setSwitch($("flashSwitch"),draft.flash)});
+  $("vibrateSwitch").addEventListener("click",function(){draft.vibrate=!draft.vibrate;setSwitch($("vibrateSwitch"),draft.vibrate)});
   $("volume").addEventListener("input",function(e){
-    settings.volume=clamp(parseInt(e.target.value,10)/100,0,1);
+    draft.volume=clamp(parseInt(e.target.value,10)/100,0,1);
     $("volumeOut").textContent=e.target.value+"%";
   });
+  document.querySelectorAll("[data-color]").forEach(function(input){
+    input.addEventListener("input",function(){draft.colors[input.getAttribute("data-color")]=input.value});
+  });
+  $("resetColorsBtn").addEventListener("click",function(){
+    draft.colors=clone(DEFAULT_COLORS);
+    renderDraft();
+  });
   $("testSoundBtn").addEventListener("click",function(){
-    ensureAudio();gong(1);vibrate(160);flashScreen();
+    ensureAudio();gong(1,draft.gongType,draft.volume);
+    if(draft.vibrate&&navigator.vibrate)navigator.vibrate(160);
+    if(draft.flash){var f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
   });
-  var gearBtn=$("settingsGearBtn"),settingsCloseBtn=$("settingsCloseBtn");
-  function setSettingsOpen(open,moveFocus){
-    document.body.classList.toggle("settings-open",open);
-    gearBtn.setAttribute("aria-expanded",open?"true":"false");
-    if(moveFocus)(open?settingsCloseBtn:gearBtn).focus();
-  }
-  gearBtn.addEventListener("click",function(){
-    setSettingsOpen(!document.body.classList.contains("settings-open"),true);
-  });
-  settingsCloseBtn.addEventListener("click",function(){setSettingsOpen(false,true)});
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&document.body.classList.contains("settings-open"))setSettingsOpen(false,true);
-  });
-  window.addEventListener("resize",function(){
-    if(window.innerWidth>900&&document.body.classList.contains("settings-open"))setSettingsOpen(false,false);
-  });
-  function toggleFullscreen(){
+  $("fullscreenBtn").addEventListener("click",function(){
     var el=document.documentElement;
-    if(document.fullscreenElement){document.exitFullscreen().catch(function(){})}
-    else if(el.requestFullscreen){el.requestFullscreen().catch(function(){})}
+    if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+    else if(el.requestFullscreen)el.requestFullscreen().catch(function(){});
+  });
+
+  /* ===== メニュー / マイタイマー / 履歴 ===== */
+  function applyMenu(m){
+    if(isActive())return;
+    settings.roundSec=m.roundSec;settings.restSec=m.restSec;settings.rounds=m.rounds;
+    settings.sets=m.sets;settings.setRestSec=m.setRestSec;settings.prepSec=m.prepSec;
+    settings.warnSec=m.warnSec;
+    draft=clone(settings);
+    closeSettings();resetTimer();
   }
-  $("fullscreenBtn").addEventListener("click",toggleFullscreen);
-  $("fullscreenBtnSheet").addEventListener("click",toggleFullscreen);
+  function renderPresets(){
+    var box=$("presets");box.innerHTML="";
+    presets.forEach(function(p){
+      var b=document.createElement("button");
+      b.type="button";b.className="preset";b.disabled=isActive();
+      var s=draft||settings;
+      if(p.round===s.roundSec&&p.rest===s.restSec&&p.rounds===s.rounds&&p.sets===s.sets)b.classList.add("active");
+      b.innerHTML="<strong></strong><span></span>";
+      b.querySelector("strong").textContent=p.name;
+      b.querySelector("span").textContent=p.detail;
+      b.addEventListener("click",function(){
+        applyMenu({roundSec:p.round,restSec:p.rest,rounds:p.rounds,sets:p.sets,setRestSec:p.setRest,prepSec:p.prep,warnSec:p.warn});
+      });
+      box.appendChild(b);
+    });
+  }
+  $("createMenuBtn").addEventListener("click",function(){
+    var name=$("menuName").value.trim()||("マイタイマー "+(myTimers.length+1));
+    var s=clone(draft||settings);
+    myTimers.unshift({
+      name:name,roundSec:s.roundSec,restSec:s.restSec,rounds:s.rounds,
+      sets:s.sets,setRestSec:s.setRestSec,prepSec:s.prepSec,warnSec:s.warnSec
+    });
+    $("menuName").value="";
+    $("createMsg").textContent="「"+name+"」をマイタイマーに保存しました。";
+    renderMyTimers();
+  });
+  function renderMyTimers(){
+    var box=$("myList");box.innerHTML="";
+    if(!myTimers.length){
+      box.innerHTML='<p class="empty">まだ保存されたタイマーはありません。「メニュー作成」から作れます。</p>';
+      return;
+    }
+    myTimers.forEach(function(m,i){
+      var row=document.createElement("div");row.className="list-row";
+      var grow=document.createElement("div");grow.className="grow";
+      var strong=document.createElement("strong");strong.textContent=m.name;
+      var span=document.createElement("span");span.textContent=summaryOf(m)+"・合計"+fmtShort(totalSec(m));
+      grow.appendChild(strong);grow.appendChild(span);
+      var use=document.createElement("button");
+      use.type="button";use.className="use-btn";use.textContent="使う";use.disabled=isActive();
+      use.addEventListener("click",function(){applyMenu(m)});
+      var del=document.createElement("button");
+      del.type="button";del.className="del-btn";del.textContent="削除";
+      del.addEventListener("click",function(){myTimers.splice(i,1);renderMyTimers()});
+      row.appendChild(grow);row.appendChild(use);row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  function renderHistory(){
+    var box=$("historyList");box.innerHTML="";
+    if(!history.length){
+      box.innerHTML='<p class="empty">まだ履歴はありません。トレーニングを最後まで終えると、ここに残ります。</p>';
+      return;
+    }
+    history.forEach(function(h){
+      var row=document.createElement("div");row.className="list-row";
+      var grow=document.createElement("div");grow.className="grow";
+      var strong=document.createElement("strong");
+      strong.textContent=h.when.toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"　完了";
+      var span=document.createElement("span");
+      span.textContent=h.detail+"・合計"+h.total;
+      grow.appendChild(strong);grow.appendChild(span);
+      row.appendChild(grow);
+      box.appendChild(row);
+    });
+  }
   $("downloadBtn").addEventListener("click",function(){
-    var clone=document.documentElement.cloneNode(true);
-    clone.querySelector("body").classList.remove("active","settings-open");
-    clone.querySelector("body").dataset.phase="round";
-    var html="<!doctype html>\n"+clone.outerHTML;
+    var cloneEl=document.documentElement.cloneNode(true);
+    cloneEl.querySelector("body").classList.remove("settings-open");
+    var html="<!doctype html>\n"+cloneEl.outerHTML;
     var blob=new Blob([html],{type:"text/html;charset=utf-8"});
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a");
@@ -779,7 +1017,7 @@ input[type="range"]{width:100%;accent-color:var(--phase);height:36px}
   document.addEventListener("pointerdown",function(){ensureAudio()},{once:true});
 
   resetTimer();
-  renderAll();
+  renderHistory();
 })();
 </script>
 </body>
